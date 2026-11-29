@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "changedextras:proto_bee"
+    "changedextras:proto_bee",
+    "changedextras:fox_bee"
   ]
 }

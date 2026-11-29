@@ -103,8 +103,8 @@ public class JamAbility extends AbstractAbility<JamAbility.JamAbilityInstance> {
         data.putBoolean(JAM_ACTIVE_TAG, true);
         data.putInt(JAM_TICKS_TAG, 0);
 
-        // Freeze the player in place. The lock uses connection.teleport with the player's own
-        // yaw/pitch, so camera rotation and opening menus/inventories still work normally.
+        // Freeze the player by zeroing movement_speed. Camera rotation, sprint state, FOV and
+        // opening menus/inventories all keep working normally.
         if (living instanceof ServerPlayer serverPlayer) {
             PlayerFreezeManager.freeze(serverPlayer, PlayerFreezeManager.INDEFINITE);
             serverPlayer.displayClientMessage(

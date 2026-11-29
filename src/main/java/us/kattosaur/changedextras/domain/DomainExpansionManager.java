@@ -4,7 +4,7 @@ import us.kattosaur.changedextras.ChangedExtras;
 import us.kattosaur.changedextras.ability.ParryAbility;
 import us.kattosaur.changedextras.block.RouteBlock;
 import us.kattosaur.changedextras.common.freeze.EntityFreezeManager;
-import us.kattosaur.changedextras.common.freeze.PlayerFreezeManager;
+import us.kattosaur.changedextras.common.freeze.MovementFreezeManager;
 import us.kattosaur.changedextras.entity.ModEntities;
 import us.kattosaur.changedextras.entity.beasts.SnepEntity;
 import us.kattosaur.changedextras.init.ChangedExtrasAbilities;
@@ -127,10 +127,6 @@ public class DomainExpansionManager {
     // At the start of every scenario all trapped entities (except the Snep) are pulled back here
     // so nobody can end up outside the scenario build (e.g. outside the bathroom hall).
     public static final BlockPos SCENARIO_TELEPORT_POS = new BlockPos(0, 2, 0);
-
-    // Hidden max-level Slowness duration. Long enough to outlast any domain phase; it is removed
-    // explicitly whenever the intro ends or the domain collapses.
-    public static final int DOMAIN_ROOT_DURATION_TICKS = 1000000;
 
     // The "Domain Expansion" voice line plays first; the barrier build, teleport and white
     // overlay are then held back for 2 seconds (40 ticks) so the line lands before everything.
@@ -337,10 +333,10 @@ public class DomainExpansionManager {
         this.pendingOpens.add(new PendingOpen(caster.getUUID(), originLevel, originCenter,
                 domainLevel, domain, DOMAIN_OPEN_DELAY_TICKS));
 
-        // 3. The caster is held still and made invulnerable for the 2-second opening delay so the
-        //    voice line can play out without them being interrupted. Cleared in finishOpeningDomain.
+        // 3. The caster's movement speed is zeroed and they are made invulnerable for the 2-second
+        //    opening delay so the voice line can play out. Cleared in finishOpeningDomain.
         caster.setInvulnerable(true);
-        applyRootSlow(caster);
+        MovementFreezeManager.freeze(caster, MovementFreezeManager.INDEFINITE);
 
         LOGGER.info("[DomainExpansionManager] {} began opening domain 'Idle Death Gamble'",
                 domain.casterName);
@@ -356,7 +352,7 @@ public class DomainExpansionManager {
         if (caster != null) {
             // End the 2-second pre-open hold before the intro hold is applied just below.
             caster.setInvulnerable(false);
-            clearRootSlow(caster);
+            MovementFreezeManager.unfreeze(caster.getUUID());
         }
         if (caster == null || !caster.isAlive()) {
             return;
@@ -417,9 +413,8 @@ public class DomainExpansionManager {
 
             if (moved instanceof ServerPlayer serverPlayer) {
                 domain.playersInSphere.add(serverPlayer.getUUID());
-                // Root the player for the whole intro with hidden max-level Slowness instead of a
-                // hard position freeze.
-                applyRootSlow(serverPlayer);
+                // Zero movement speed for the whole intro. Camera, sprint state and FOV stay intact.
+                MovementFreezeManager.freeze(serverPlayer, MovementFreezeManager.INDEFINITE);
             }
             // Non-player entities are left free to act so trapped mobs can still attack the caster,
             // which is what lets the caster land the visual abilities used as phase gates.
@@ -435,21 +430,6 @@ public class DomainExpansionManager {
         level.playSound(null,
                 caster.getX(), caster.getY(), caster.getZ(),
                 ChangedExtrasSounds.DOMAIN_EXPANSION.get(), SoundSource.PLAYERS, 4.0F, 1.0F);
-    }
-
-    /**
-     * Roots the player in place using max-level Slowness with the particles and icon hidden. This
-     * replaces the old teleport-lock freeze. Removed via {@link #clearRootSlow(ServerPlayer)}.
-     */
-    private static void applyRootSlow(ServerPlayer player) {
-        if (player == null) return;
-        player.addEffect(new MobEffectInstance(
-                MobEffects.MOVEMENT_SLOWDOWN, DOMAIN_ROOT_DURATION_TICKS, 255, false, false, false));
-    }
-
-    private static void clearRootSlow(ServerPlayer player) {
-        if (player == null) return;
-        player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
     }
 
     /**
@@ -654,7 +634,7 @@ public class DomainExpansionManager {
             // Between scenarios, the caster has to use 2 visual abilities to reach the next one
             if (domain.breakParriesCount >= REQUIRED_VISUAL_ABILITIES) {
                 if (caster instanceof ServerPlayer serverPlayer) {
-                    PlayerFreezeManager.unfreeze(serverPlayer.getUUID());
+                    MovementFreezeManager.unfreeze(serverPlayer.getUUID());
                 }
                 caster.getPersistentData().remove(ParryAbility.PARRY_SEQUENCE_ACTIVE_TAG);
                 caster.getPersistentData().remove(ParryAbility.PARRY_TICKS_TAG);
@@ -680,7 +660,7 @@ public class DomainExpansionManager {
         for (UUID pid : domain.playersInSphere) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(pid);
             if (p == null) continue;
-            clearRootSlow(p);
+            MovementFreezeManager.unfreeze(p.getUUID());
             p.removeEffect(MobEffects.BLINDNESS);
             ChangedExtrasNetwork.INSTANCE.send(
                     PacketDistributor.PLAYER.with(() -> p),
@@ -1010,11 +990,11 @@ public class DomainExpansionManager {
         // 2. Play the domain shatter sound for everyone the moment they are sent back (see below).
         //    Playing it here, before the teleport, gets cut off by the dimension change.
 
-        // 3. Release the intro root effect, clear blindness and white overlay from all affected players, stop jackpot_song
+        // 3. Release the intro movement lock, clear blindness and white overlay from all affected players, stop jackpot_song
         for (UUID pid : domain.playersInSphere) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(pid);
             if (p != null) {
-                clearRootSlow(p);
+                MovementFreezeManager.unfreeze(p.getUUID());
                 p.removeEffect(MobEffects.BLINDNESS);
                 ChangedExtrasNetwork.INSTANCE.send(
                         PacketDistributor.PLAYER.with(() -> p),
@@ -1064,19 +1044,28 @@ public class DomainExpansionManager {
     }
 
     /**
-     * Plays the scenario swap sting and triggers the white screen flash for everyone inside the domain.
+     * Plays the scenario swap sting, triggers the white flash, and shows the three
+     * character cards in a fresh random order for everyone inside the domain.
      */
     private void broadcastScenarioSwap(ServerLevel level, ActiveDomain domain) {
         level.playSound(null,
                 domain.center.getX() + 0.5, domain.center.getY() + 0.5, domain.center.getZ() + 0.5,
                 ChangedExtrasSounds.SCENARIO_SWAP.get(), SoundSource.PLAYERS, 4.0F, 1.0F);
 
+        List<Integer> shuffledCards = new ArrayList<>(Arrays.asList(0, 1, 2));
+        Collections.shuffle(shuffledCards);
+        int[] cardOrder = new int[] {
+                shuffledCards.get(0),
+                shuffledCards.get(1),
+                shuffledCards.get(2)
+        };
+
         for (UUID pid : domain.playersInSphere) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(pid);
             if (p != null) {
                 ChangedExtrasNetwork.INSTANCE.send(
                         PacketDistributor.PLAYER.with(() -> p),
-                        new DomainFlashPacket()
+                        new DomainFlashPacket(cardOrder)
                 );
             }
         }

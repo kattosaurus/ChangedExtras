@@ -166,6 +166,8 @@ public class ChangedExtras {
     public static final Logger LOGGER = LogUtils.getLogger();
     private static final int PROTO_BEE_PRIMARY = 0xF5CB42;
     private static final int PROTO_BEE_SECONDARY = 0x4D3029;
+    private static final int FOX_BEE_PRIMARY = 0xFFE77E;
+    private static final int FOX_BEE_SECONDARY = 0x5F531E;
     private static final int SCP_009_PRIMARY = 0xB51E2B;
     private static final int SCP_009_SECONDARY = 0x4A000E;
     private static final int LATEX_HAZZY_PRIMARY = 0xCD5452;
@@ -328,6 +330,8 @@ public class ChangedExtras {
             ITEMS.register("artist_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final RegistryObject<LatexSyringe> PROTO_BEE_SYRINGE =
             ITEMS.register("proto_bee_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<LatexSyringe> FOX_BEE_SYRINGE =
+            ITEMS.register("fox_bee_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<LatexSyringe> SCP_009_SYRINGE =
             ITEMS.register("scp_009_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<LatexSyringe> LATEX_HAZZY_SYRINGE =
@@ -481,6 +485,8 @@ public class ChangedExtras {
             registerSpawnEgg("jammer_spawn_egg", ModEntities.JAMMER, 0x36323e, 0x797881);
     public static final RegistryObject<ForgeSpawnEggItem> PROTO_BEE_SPAWN_EGG =
             registerSpawnEgg("proto_bee_spawn_egg", ModEntities.PROTO_BEE, PROTO_BEE_PRIMARY, PROTO_BEE_SECONDARY);
+    public static final RegistryObject<ForgeSpawnEggItem> FOX_BEE_SPAWN_EGG =
+            registerSpawnEgg("fox_bee_spawn_egg", ModEntities.FOX_BEE, FOX_BEE_PRIMARY, FOX_BEE_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> ARTIST_MOB_SPAWN_EGG =
             registerSpawnEgg("artist_spawn_egg", ModEntities.ARTIST, 0x5C6BC0, 0xF5F5F5);
     public static final RegistryObject<ForgeSpawnEggItem> SCP_009_SPAWN_EGG =
@@ -556,6 +562,7 @@ public class ChangedExtras {
 
     private static void registerTransfurColors() {
         registerEntityColor("proto_bee", PROTO_BEE_PRIMARY, PROTO_BEE_SECONDARY);
+        registerEntityColor("fox_bee", FOX_BEE_PRIMARY, FOX_BEE_SECONDARY);
         registerEntityColor("scp_009", SCP_009_PRIMARY, SCP_009_SECONDARY);
         registerEntityColor("latex_hazzy", LATEX_HAZZY_PRIMARY, LATEX_HAZZY_SECONDARY);
         registerEntityColor("latex_catte", LATEX_CATTE_PRIMARY, LATEX_CATTE_SECONDARY);
@@ -766,6 +773,8 @@ public class ChangedExtras {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "latex_artist"));
         } else if (stack.is(PROTO_BEE_SYRINGE.get())) {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "proto_bee"));
+        } else if (stack.is(FOX_BEE_SYRINGE.get())) {
+            Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "fox_bee"));
         } else if (stack.is(SCP_009_SYRINGE.get())) {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "scp_009"));
         } else if (stack.is(LATEX_HAZZY_SYRINGE.get())) {
@@ -926,6 +935,8 @@ public class ChangedExtras {
             );
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, PROTO_BEE_PRIMARY, PROTO_BEE_SECONDARY),
                     ChangedExtras.PROTO_BEE_SYRINGE.get());
+            event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, FOX_BEE_PRIMARY, FOX_BEE_SECONDARY),
+                    ChangedExtras.FOX_BEE_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, SCP_009_PRIMARY, SCP_009_SECONDARY),
                     ChangedExtras.SCP_009_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, LATEX_HAZZY_PRIMARY, LATEX_HAZZY_SECONDARY),

@@ -39,6 +39,13 @@ public final class ClientDomainTracker {
     private static final long FLASH_FADE_OUT_MS = 500L;
     private static long flashStart = -1L;
 
+    // Scenario swap character cards: 0.3s in, 1.5s hold, 0.4s out
+    private static final long CARD_FADE_IN_MS = 300L;
+    private static final long CARD_HOLD_MS = 1500L;
+    private static final long CARD_FADE_OUT_MS = 400L;
+    private static long cardStart = -1L;
+    private static int[] cardOrder = new int[] {0, 1, 2};
+
     // Rainbow rule text: 0.5s in, stays 20s after the domain opens, 0.5s out
     private static final long INFO_FADE_IN_MS = 500L;
     private static final long INFO_HOLD_MS = 19000L;
@@ -163,10 +170,35 @@ public final class ClientDomainTracker {
     }
 
     /**
-     * Starts the short white flash used when the domain swaps to a new scenario.
+     * Starts the short white flash and card display used when the domain swaps to a new scenario.
      */
     public static void triggerFlash() {
-        flashStart = System.currentTimeMillis();
+        triggerFlash(new int[] {0, 1, 2});
+    }
+
+    /**
+     * Starts the scenario-swap flash and remembers the server-chosen card order.
+     */
+    public static void triggerFlash(int[] order) {
+        long now = System.currentTimeMillis();
+        flashStart = now;
+        cardStart = now;
+        cardOrder = isValidCardOrder(order) ? order.clone() : new int[] {0, 1, 2};
+    }
+
+    private static boolean isValidCardOrder(int[] order) {
+        if (order == null || order.length != 3) {
+            return false;
+        }
+
+        boolean[] seen = new boolean[3];
+        for (int index : order) {
+            if (index < 0 || index > 2 || seen[index]) {
+                return false;
+            }
+            seen[index] = true;
+        }
+        return true;
     }
 
     /**
@@ -193,6 +225,43 @@ public final class ClientDomainTracker {
 
         flashStart = -1L;
         return 0.0f;
+    }
+
+    /**
+     * Current opacity of the scenario-swap character cards (0.0 = invisible, 1.0 = fully visible).
+     */
+    public static float getCardAlpha() {
+        if (cardStart < 0L) {
+            return 0.0f;
+        }
+
+        long elapsed = System.currentTimeMillis() - cardStart;
+        if (elapsed < 0L) {
+            return 0.0f;
+        }
+        if (elapsed < CARD_FADE_IN_MS) {
+            return elapsed / (float) CARD_FADE_IN_MS;
+        }
+
+        elapsed -= CARD_FADE_IN_MS;
+        if (elapsed < CARD_HOLD_MS) {
+            return 1.0f;
+        }
+
+        elapsed -= CARD_HOLD_MS;
+        if (elapsed < CARD_FADE_OUT_MS) {
+            return 1.0f - (elapsed / (float) CARD_FADE_OUT_MS);
+        }
+
+        cardStart = -1L;
+        return 0.0f;
+    }
+
+    /**
+     * The three card indexes, left to right, for the current scenario swap.
+     */
+    public static int[] getCardOrder() {
+        return cardOrder.clone();
     }
 
     /**
@@ -281,6 +350,8 @@ public final class ClientDomainTracker {
         overlayFadeStart = -1L;
         overlayHideStart = -1L;
         flashStart = -1L;
+        cardStart = -1L;
+        cardOrder = new int[] {0, 1, 2};
         infoTextStart = -1L;
         domainAnimationStart = -1L;
         scenarioIndex = 1;

@@ -480,6 +480,38 @@ public final class ModAbilityProvider extends ModJsonProvider {
                   ]
                 }
                 """).getAsJsonObject());
+        write(PackOutput.Target.DATA_PACK, "ability/nodes/default", "fox_bee",
+                new JsonParser().parse("""
+                {
+                  "parent": { "tree": "changedextras:fox_bee" },
+                  "titleId": "",
+                  "price": 0,
+                  "acquiredEffects": [
+                    {
+                      "type": "changed:enable_feature",
+                      "feature": "changed:grab/absorption"
+                    },
+                    {
+                      "type": "changed:unlock_active_ability",
+                      "ability": "changed:grab_entity"
+                    },
+                    {
+                      "type": "changed:unlock_active_ability",
+                      "ability": "changed:toggle_night_vision"
+                    },
+                    {
+                      "type": "changed:enable_feature",
+                      "feature": "changed:flight"
+                    },
+                    {
+                      "type": "changed:attribute_modifier",
+                      "attribute": "changed:max_flight_stamina",
+                      "method": "add",
+                      "factor": 8.0
+                    }
+                  ]
+                }
+                """).getAsJsonObject());
         write(PackOutput.Target.DATA_PACK, "ability/nodes/default", "scp_009",
                 new JsonParser().parse("""
                 {
@@ -739,6 +771,16 @@ public final class ModAbilityProvider extends ModJsonProvider {
                 {
                   "variants": [
                     "changedextras:proto_bee"
+                  ],
+                  "titleId": "",
+                  "hidden": true
+                }
+                """).getAsJsonObject());
+        write(PackOutput.Target.DATA_PACK, "ability/trees", "fox_bee",
+                new JsonParser().parse("""
+                {
+                  "variants": [
+                    "changedextras:fox_bee"
                   ],
                   "titleId": "",
                   "hidden": true

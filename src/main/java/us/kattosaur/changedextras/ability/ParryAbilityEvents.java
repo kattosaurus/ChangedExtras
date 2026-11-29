@@ -1,7 +1,7 @@
 package us.kattosaur.changedextras.ability;
 
 import us.kattosaur.changedextras.ChangedExtras;
-import us.kattosaur.changedextras.common.freeze.PlayerFreezeManager;
+import us.kattosaur.changedextras.common.freeze.MovementFreezeManager;
 import us.kattosaur.changedextras.domain.DomainExpansionManager;
 import us.kattosaur.changedextras.init.ChangedExtrasSounds;
 import us.kattosaur.changedextras.network.ChangedExtrasNetwork;
@@ -78,8 +78,8 @@ public final class ParryAbilityEvents {
         data.remove(ParryAbility.PARRY_SEQUENCE_ACTIVE_TAG);
         data.remove(ParryAbility.PARRY_TICKS_TAG);
 
-        // Successful parry: release the movement freeze immediately
-        PlayerFreezeManager.unfreeze(victim.getUUID());
+        // Successful parry: restore normal movement speed immediately
+        MovementFreezeManager.unfreeze(victim.getUUID());
 
         if (victim.level() instanceof ServerLevel serverLevel) {
             // 3. Despawn/fade out the 2 Iron Doors instantly (handled on clients via parrying=false)

@@ -75,6 +75,12 @@
       "weight": 5
     },
     {
+      "type": "changedextras:fox_bee",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 3
+    },
+    {
       "type": "changedextras:jammer",
       "maxCount": 2,
       "minCount": 1,

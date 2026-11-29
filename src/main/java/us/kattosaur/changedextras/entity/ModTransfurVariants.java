@@ -124,6 +124,15 @@ public class ModTransfurVariants {
                             .extraJumps(3)
                             .build());
 
+    public static final RegistryObject<TransfurVariant<FoxBeeEntity>> FOX_BEE =
+            REGISTRY.register("fox_bee",
+                    () -> TransfurVariant.Builder.of(ModEntities.FOX_BEE)
+                            .nightVision()
+                            .transfurMode(TransfurMode.ABSORPTION)
+                            .reducedFall(true)
+                            .extraJumps(3)
+                            .build());
+
     public static final RegistryObject<TransfurVariant<ArtistEntity>> ARTIST =
             REGISTRY.register("latex_artist",
                     () -> TransfurVariant.Builder.of(ModEntities.ARTIST)

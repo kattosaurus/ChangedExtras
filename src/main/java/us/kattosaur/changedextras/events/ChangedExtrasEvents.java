@@ -5,7 +5,7 @@ import us.kattosaur.changedextras.Config;
 import us.kattosaur.changedextras.ability.ParryAbility;
 import us.kattosaur.changedextras.common.combat.AttackBoost;
 import us.kattosaur.changedextras.common.combat.AttackComboTracker;
-import us.kattosaur.changedextras.common.freeze.PlayerFreezeManager;
+import us.kattosaur.changedextras.common.freeze.MovementFreezeManager;
 import us.kattosaur.changedextras.entity.beasts.KattEntity;
 import us.kattosaur.changedextras.network.AttackComboPacket;
 import us.kattosaur.changedextras.network.JackpotStatePacket;
@@ -180,7 +180,7 @@ public class ChangedExtrasEvents {
                 data.remove(ParryAbility.PARRY_TICKS_TAG);
 
                 // Failed parry: stay locked for an extra 0.5s (unless already released)
-                PlayerFreezeManager.setRemaining(living.getUUID(), ParryAbility.FAILURE_LOCK_TICKS);
+                MovementFreezeManager.setRemaining(living.getUUID(), ParryAbility.FAILURE_LOCK_TICKS);
 
                 if (living.level() instanceof ServerLevel serverLevel) {
                     ParryStatePacket.broadcast(serverLevel, living.getUUID(), false, false);

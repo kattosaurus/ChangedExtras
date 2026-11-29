@@ -25,7 +25,7 @@ public class ModTagProvider extends ModJsonProvider {
             "changedextras:strawberry_conekat/female", "changedextras:strawberry_conekat/male",
             "changedextras:neapolitan_conekat/female", "changedextras:neapolitan_conekat/male",
             "changedextras:latex_jammer", "changedextras:latex_katto", "changedextras:latex_hazzy",
-            "changedextras:proto_bee", "changedextras:latex_white_cat", "changedextras:latex_catte",
+            "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:latex_white_cat", "changedextras:latex_catte",
             "changedextras:latex_haku", "changedextras:latex_thorniii", "changedextras:latex_carneline",
             "changedextras:latex_panther", "changedextras:latex_kaiju", "changedextras:void_cat"
     };
@@ -41,7 +41,7 @@ public class ModTagProvider extends ModJsonProvider {
             "changedextras:choco_conekat/male", "changedextras:choco_conekat/female",
             "changedextras:strawberry_conekat/male", "changedextras:strawberry_conekat/female",
             "changedextras:neapolitan_conekat/male", "changedextras:neapolitan_conekat/female",
-            "changedextras:void_cat", "changedextras:proto_bee", "changedextras:scp_009", "changedextras:latex_catte",
+            "changedextras:void_cat", "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:scp_009", "changedextras:latex_catte",
             "changedextras:latex_haku", "changedextras:latex_thorniii", "changedextras:latex_carneline",
             "changedextras:latex_panther", "changedextras:latex_kaiju"
     };
@@ -53,7 +53,7 @@ public class ModTagProvider extends ModJsonProvider {
             "changedextras:strawberry_conekat/male", "changedextras:strawberry_conekat/female",
             "changedextras:neapolitan_conekat/male", "changedextras:neapolitan_conekat/female",
             "changedextras:latex_white_cat", "changedextras:void_cat", "changedextras:latex_katto",
-            "changedextras:latex_jammer", "changedextras:proto_bee", "changedextras:latex_artist",
+            "changedextras:latex_jammer", "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:latex_artist",
             "changedextras:scp_009", "changedextras:latex_hazzy", "changedextras:latex_catte",
             "changedextras:latex_haku", "changedextras:latex_carneline", "changedextras:latex_panther",
             "changedextras:latex_kaiju"
@@ -66,7 +66,7 @@ public class ModTagProvider extends ModJsonProvider {
             "changedextras:strawberry_conekat/male", "changedextras:strawberry_conekat/female",
             "changedextras:neapolitan_conekat/male", "changedextras:neapolitan_conekat/female",
             "changedextras:latex_white_cat", "changedextras:void_cat", "changedextras:latex_katto",
-            "changedextras:latex_jammer", "changedextras:proto_bee", "changedextras:latex_artist",
+            "changedextras:latex_jammer", "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:latex_artist",
             "changedextras:scp_009", "changedextras:latex_hazzy", "changedextras:latex_catte",
             "changedextras:latex_thorniii", "changedextras:latex_carneline",
             "changedextras:latex_panther", "changedextras:latex_kaiju"
@@ -221,7 +221,7 @@ public class ModTagProvider extends ModJsonProvider {
                 combine(NIGHT_EYES_VARIANTS, ADDON_NIGHT_EYES_VARIANTS));
         tag("changed", "tags/changed/latex_variant", "aquatic",
                 combine(new String[]{"changedextras:latex_thorniii"}, ADDON_AQUATIC_VARIANTS));
-        tag("changed", "tags/changed/latex_variant", "apian", "changedextras:proto_bee");
+        tag("changed", "tags/changed/latex_variant", "apian", "changedextras:proto_bee", "changedextras:fox_bee");
         tag("changed", "tags/changed/latex_variant", "lamnid", ADDON_LAMNID_VARIANTS);
         tag("changed", "tags/changed/latex_variant", "coleoid", ADDON_COLEOID_VARIANTS);
         tag("changed", "tags/changed/latex_variant", "multi_armed", ADDON_MULTI_ARMED_VARIANTS);
@@ -246,7 +246,7 @@ public class ModTagProvider extends ModJsonProvider {
                 "changedextras:choco_conekat/male", "changedextras:choco_conekat/female",
                 "changedextras:strawberry_conekat/male", "changedextras:strawberry_conekat/female",
                 "changedextras:neapolitan_conekat/male", "changedextras:neapolitan_conekat/female",
-                "changedextras:proto_bee", "changedextras:scp_009", "changedextras:void_cat");
+                "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:scp_009", "changedextras:void_cat");
         tag("changed", "tags/items", "body",
                 "changed:sports_bra", "changed:black_tshirt", "changed:wetsuit",
                 "changed:white_tshirt", "changedextras:long_sleeve_shirt", "changedextras:katto_jacket");
@@ -266,7 +266,8 @@ public class ModTagProvider extends ModJsonProvider {
                 "changedextras:latex_panther", "changedextras:void_cat");
         tag("changed_addon", "tags/changed/latex_variant", "has_claws", CLAW_ENTITIES);
         tag("changed_addon", "tags/changed/latex_variant", "wolf_like",
-                "changedextras:latex_jammer", "changedextras:latex_hazzy");
+                "changedextras:latex_jammer", "changedextras:latex_hazzy", "changedextras:fox_bee");
+        tag("changed_addon", "tags/entity_types", "bee_entities", "changedextras:fox_bee");
         tag("changed_addon", "tags/changed/latex_variant", "no_tail_anim", "changedextras:latex_kaiju");
         tag("changed_addon", "tags/changed/latex_variant", "leopard_like",
                 "changed:form_latex_snow_leopard/female", "changed:form_latex_snow_leopard/male",

@@ -124,7 +124,7 @@ public class ModWorldgenProvider extends ModJsonProvider {
                 "changedextras:neapolitan_conekat/female", "changedextras:neapolitan_conekat/male",
                 "changedextras:latex_jammer", "changedextras:latex_katto", "changedextras:latex_white_cat",
                 "changedextras:latex_hazzy", "changedextras:scp_009", "changedextras:latex_catte",
-                "changedextras:proto_bee", "changedextras:latex_thorniii"
+                "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:latex_thorniii"
         }, new String[]{
                 "changed:body", "changed:hands", "changed:head", "changed:face",
                 "changed:full_body", "changed:legs", "changed:neck"
@@ -157,6 +157,7 @@ public class ModWorldgenProvider extends ModJsonProvider {
         addSpawner(spawners, "changedextras:neapolitan_conekat_female", 2);
         addSpawner(spawners, "changedextras:white_cat", 5);
         addSpawner(spawners, "changedextras:proto_bee", 5);
+        addSpawner(spawners, "changedextras:fox_bee", 3);
         addSpawner(spawners, "changedextras:jammer", 3);
         addSpawner(spawners, "changedextras:hazzy", 3);
         addSpawner(spawners, "changedextras:catte", 3);

@@ -1,6 +1,6 @@
 package us.kattosaur.changedextras.ability;
 
-import us.kattosaur.changedextras.common.freeze.PlayerFreezeManager;
+import us.kattosaur.changedextras.common.freeze.MovementFreezeManager;
 import us.kattosaur.changedextras.domain.DomainExpansionManager;
 import us.kattosaur.changedextras.network.ParryStatePacket;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
@@ -141,9 +141,10 @@ public class ParryAbility extends AbstractAbility<ParryAbility.ParryAbilityInsta
             data.putBoolean(PARRY_SEQUENCE_ACTIVE_TAG, true);
             data.putInt(PARRY_TICKS_TAG, 0);
 
-            // Freeze the caster in place for the whole parry sequence
+            // Zero movement speed for the whole parry sequence. Unlike the hard teleport lock,
+            // this leaves the camera, sprint state and FOV untouched.
             if (living instanceof ServerPlayer serverPlayer) {
-                PlayerFreezeManager.freeze(serverPlayer, PlayerFreezeManager.INDEFINITE);
+                MovementFreezeManager.freeze(serverPlayer, MovementFreezeManager.INDEFINITE);
             }
 
             // Spawn 2 Iron Door models and sync parry_start animation concurrently
@@ -181,7 +182,7 @@ public class ParryAbility extends AbstractAbility<ParryAbility.ParryAbilityInsta
                     data.remove(PARRY_TICKS_TAG);
 
                     // Failed parry: stay locked for an extra 0.5s (unless already released)
-                    PlayerFreezeManager.setRemaining(living.getUUID(), FAILURE_LOCK_TICKS);
+                    MovementFreezeManager.setRemaining(living.getUUID(), FAILURE_LOCK_TICKS);
 
                     if (living.level() instanceof ServerLevel serverLevel) {
                         ParryStatePacket.broadcast(serverLevel, living.getUUID(), false, false);

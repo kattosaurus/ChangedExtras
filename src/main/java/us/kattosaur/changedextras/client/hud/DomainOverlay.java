@@ -12,6 +12,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
@@ -24,6 +25,16 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = ChangedExtras.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class DomainOverlay {
 
+    private static final ResourceLocation[] CARD_TEXTURES = {
+            ResourceLocation.fromNamespaceAndPath(ChangedExtras.MODID, "textures/gui/domain_cards/card_1.png"),
+            ResourceLocation.fromNamespaceAndPath(ChangedExtras.MODID, "textures/gui/domain_cards/card_2.png"),
+            ResourceLocation.fromNamespaceAndPath(ChangedExtras.MODID, "textures/gui/domain_cards/card_3.png")
+    };
+    private static final int CARD_TEXTURE_WIDTH = 360;
+    private static final int CARD_TEXTURE_HEIGHT = 500;
+    private static final int CARD_GAP = 16;
+    private static final int CARD_PANEL_PADDING = 12;
+
     @SubscribeEvent
     public static void onRenderGui(RenderGuiOverlayEvent.Post event) {
         if (!ClientDomainTracker.isDomainActive()) {
@@ -35,9 +46,11 @@ public class DomainOverlay {
         float flashAlpha = ClientDomainTracker.getFlashAlpha();
         // Rainbow rule text: independent 20s timer
         float infoAlpha = ClientDomainTracker.getInfoTextAlpha();
+        // Scenario-swap cards: independent fade/hold/fade timer
+        float cardAlpha = ClientDomainTracker.getCardAlpha();
 
         float whiteAlpha = Math.max(introAlpha, flashAlpha);
-        if (whiteAlpha <= 0.001f && infoAlpha <= 0.001f) {
+        if (whiteAlpha <= 0.001f && infoAlpha <= 0.001f && cardAlpha <= 0.001f) {
             return;
         }
 
@@ -65,60 +78,120 @@ public class DomainOverlay {
         }
 
         // 2. Rainbow Instructional Rule Text (decoupled from the white mask)
-        if (infoAlpha <= 0.001f) {
-            return;
-        }
+        if (infoAlpha > 0.001f) {
+            int alphaByte = Math.max(0, Math.min(255, (int) (infoAlpha * 255.0f)));
 
-        int alphaByte = Math.max(0, Math.min(255, (int) (infoAlpha * 255.0f)));
+            String caster = ClientDomainTracker.getCasterName();
+            if (caster == null || caster.isEmpty()) {
+                caster = "Caster";
+            }
 
-        String caster = ClientDomainTracker.getCasterName();
-        if (caster == null || caster.isEmpty()) {
-            caster = "Caster";
-        }
+            List<String> rawParagraphs = getRuleParagraphs(caster);
 
-        List<String> rawParagraphs = getRuleParagraphs(caster);
-
-        // Calculate text wrapping and layout
-        int maxTextWidth = Math.max(260, screenWidth - 40);
-        List<String> wrappedLines = new ArrayList<>();
-        for (String para : rawParagraphs) {
-            if (para.isEmpty()) {
-                wrappedLines.add("");
-            } else {
-                for (FormattedText wrapped : font.getSplitter().splitLines(para, maxTextWidth, Style.EMPTY)) {
-                    wrappedLines.add(wrapped.getString());
+            // Calculate text wrapping and layout
+            int maxTextWidth = Math.max(260, screenWidth - 40);
+            List<String> wrappedLines = new ArrayList<>();
+            for (String para : rawParagraphs) {
+                if (para.isEmpty()) {
+                    wrappedLines.add("");
+                } else {
+                    for (FormattedText wrapped : font.getSplitter().splitLines(para, maxTextWidth, Style.EMPTY)) {
+                        wrappedLines.add(wrapped.getString());
+                    }
                 }
             }
+
+            int lineHeight = 10;
+            int totalTextHeight = wrappedLines.size() * lineHeight;
+
+            PoseStack poseStack = gui.pose();
+            poseStack.pushPose();
+
+            float scale = 1.0f;
+            if (totalTextHeight > screenHeight - 30) {
+                scale = Math.max(0.6f, (float)(screenHeight - 30) / (float)totalTextHeight);
+                poseStack.scale(scale, scale, 1.0f);
+            }
+
+            int startX = (int)((screenWidth / scale - maxTextWidth) / 2.0f);
+            int startY = Math.max(10, (int)(((screenHeight / scale) - totalTextHeight) / 2.0f));
+
+            // Alpha lives in the color param; RGB comes from the per-character rainbow styles.
+            int color = (alphaByte << 24) | 0xFFFFFF;
+            long elapsedMs = ClientDomainTracker.getInfoTextElapsedMs();
+            int rainbowOffset = 0;
+
+            for (int i = 0; i < wrappedLines.size(); i++) {
+                String str = wrappedLines.get(i);
+                MutableComponent line = buildRainbowLine(str, rainbowOffset, elapsedMs);
+                gui.drawString(font, line, startX, startY + (i * lineHeight), color, true);
+                rainbowOffset += str.length();
+            }
+
+            poseStack.popPose();
         }
 
-        int lineHeight = 10;
-        int totalTextHeight = wrappedLines.size() * lineHeight;
+        // 3. Scenario-swap character cards. Draw on the chat pass only so the
+        // semi-transparent cards are not blended twice.
+        if (cardAlpha > 0.001f && event.getOverlay().id().getPath().equals("chat")) {
+            drawDomainCards(gui, screenWidth, screenHeight, cardAlpha);
+        }
+    }
 
-        PoseStack poseStack = gui.pose();
-        poseStack.pushPose();
+    private static void drawDomainCards(GuiGraphics gui, int screenWidth, int screenHeight, float alpha) {
+        int[] order = ClientDomainTracker.getCardOrder();
 
-        float scale = 1.0f;
-        if (totalTextHeight > screenHeight - 30) {
-            scale = Math.max(0.6f, (float)(screenHeight - 30) / (float)totalTextHeight);
-            poseStack.scale(scale, scale, 1.0f);
+        int maxPanelWidth = screenWidth - 24;
+        int cardWidth = Math.min(120, (maxPanelWidth - (CARD_PANEL_PADDING * 2) - (CARD_GAP * 2)) / 3);
+        cardWidth = Math.max(40, cardWidth);
+        int cardHeight = Math.round(cardWidth * (CARD_TEXTURE_HEIGHT / (float) CARD_TEXTURE_WIDTH));
+
+        int maxCardHeight = Math.max(60, screenHeight / 2);
+        if (cardHeight > maxCardHeight) {
+            cardHeight = maxCardHeight;
+            cardWidth = Math.round(cardHeight * (CARD_TEXTURE_WIDTH / (float) CARD_TEXTURE_HEIGHT));
         }
 
-        int startX = (int)((screenWidth / scale - maxTextWidth) / 2.0f);
-        int startY = Math.max(10, (int)(((screenHeight / scale) - totalTextHeight) / 2.0f));
+        int panelWidth = (cardWidth * 3) + (CARD_GAP * 2) + (CARD_PANEL_PADDING * 2);
+        int panelHeight = cardHeight + (CARD_PANEL_PADDING * 2);
+        int panelX = (screenWidth - panelWidth) / 2;
+        int panelY = Math.max(10, ((screenHeight - panelHeight) / 2) - 10);
 
-        // Alpha lives in the color param; RGB comes from the per-character rainbow styles.
-        int color = (alphaByte << 24) | 0xFFFFFF;
-        long elapsedMs = ClientDomainTracker.getInfoTextElapsedMs();
-        int rainbowOffset = 0;
+        int alphaByte = Math.max(0, Math.min(255, (int) (alpha * 255.0f)));
+        int panelAlpha = (int) (alphaByte * 0.75f);
+        int borderAlpha = (int) (alphaByte * 0.9f);
+        int panelColor = (panelAlpha << 24) | 0x000000;
+        int borderColor = (borderAlpha << 24) | 0xA8C8FF;
 
-        for (int i = 0; i < wrappedLines.size(); i++) {
-            String str = wrappedLines.get(i);
-            MutableComponent line = buildRainbowLine(str, rainbowOffset, elapsedMs);
-            gui.drawString(font, line, startX, startY + (i * lineHeight), color, true);
-            rainbowOffset += str.length();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+
+        gui.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, panelColor);
+        gui.fill(panelX, panelY, panelX + panelWidth, panelY + 1, borderColor);
+        gui.fill(panelX, panelY + panelHeight - 1, panelX + panelWidth, panelY + panelHeight, borderColor);
+        gui.fill(panelX, panelY, panelX + 1, panelY + panelHeight, borderColor);
+        gui.fill(panelX + panelWidth - 1, panelY, panelX + panelWidth, panelY + panelHeight, borderColor);
+
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
+        for (int slot = 0; slot < 3; slot++) {
+            int index = order[slot];
+            if (index < 0 || index >= CARD_TEXTURES.length) {
+                index = slot;
+            }
+
+            int cardX = panelX + CARD_PANEL_PADDING + (slot * (cardWidth + CARD_GAP));
+            int cardY = panelY + CARD_PANEL_PADDING;
+            gui.blit(CARD_TEXTURES[index], cardX, cardY, cardWidth, cardHeight,
+                    0.0F, 0.0F, CARD_TEXTURE_WIDTH, CARD_TEXTURE_HEIGHT,
+                    CARD_TEXTURE_WIDTH, CARD_TEXTURE_HEIGHT);
         }
 
-        poseStack.popPose();
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
     }
 
     /**
@@ -167,7 +240,7 @@ public class DomainOverlay {
         list.add("> 4th sceneario has a 3x luck boost");
         list.add("> 5th sceneario has a 10x luck boost");
         list.add("");
-        list.add("Between each scenearios theres character cards, but I was too lazy to add them here.");
+        list.add("Between each scenario, three character cards flash on screen in a random order.");
         return list;
     }
 }
