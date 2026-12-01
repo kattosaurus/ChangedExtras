@@ -3,9 +3,17 @@ package us.kattosaur.changedextras.mixin;
 import us.kattosaur.changedextras.Config;
 import us.kattosaur.changedextras.ability.GrabReachAccess;
 import us.kattosaur.changedextras.common.combat.AttackBoost;
+import us.kattosaur.changedextras.common.combat.GrabTargets;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
+import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -112,6 +120,79 @@ public abstract class GrabEntityAbilityInstanceMixin implements GrabReachAccess 
         }
 
         this.instructionTicks = 180;
+    }
+
+    /**
+     * Changed refuses to target a player that is already transfurred. When the
+     * server allows it, pretend the target is not transfurred so the grab can
+     * still land on them.
+     */
+    @ModifyExpressionValue(method = "getHoveredEntity", at = @At(value = "INVOKE",
+            target = "Lnet/ltxprogrammer/changed/process/ProcessTransfur;isPlayerTransfurred(Lnet/minecraft/world/entity/player/Player;)Z"),
+            remap = false, require = 0)
+    private boolean changedextras$allowTransfurredGrabTarget(boolean original) {
+        return Config.allowGrabbingTransfurredEntities ? false : original;
+    }
+
+    /**
+     * Changed only allows grabbing humanoid-tagged entities. Transfurred mobs
+     * are usually in the latex/partial latex tags rather than the humanoid tag,
+     * so let the hover check accept them when the server allows it.
+     */
+    @WrapOperation(method = "getHoveredEntity", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/EntityType;is(Lnet/minecraft/tags/TagKey;)Z", remap = true),
+            remap = false, require = 0)
+    private boolean changedextras$allowTransfurredEntityTarget(EntityType<?> instance, TagKey<EntityType<?>> tag,
+            Operation<Boolean> original) {
+        if (original.call(instance, tag)) {
+            return true;
+        }
+        return Config.allowGrabbingTransfurredEntities
+                && (original.call(instance, ChangedTags.EntityTypes.LATEX)
+                || original.call(instance, ChangedTags.EntityTypes.PARTIAL_LATEX));
+    }
+
+    /**
+     * A grabbed transfurred player would normally invalidate the grab and be
+     * released immediately. Keep the grab alive for player grabbers when the
+     * config is enabled; this only skips the transfur check, so the regular
+     * dead/removed/spectator checks still release the target. Non-player
+     * transfurred entities have no equivalent invalidation check.
+     */
+    @ModifyExpressionValue(method = "isGrabbedInvalid", at = @At(value = "INVOKE",
+            target = "Lnet/ltxprogrammer/changed/process/ProcessTransfur;isPlayerTransfurred(Lnet/minecraft/world/entity/player/Player;)Z"),
+            remap = false, require = 0)
+    private boolean changedextras$keepTransfurredGrabValid(boolean original) {
+        if (!Config.allowGrabbingTransfurredEntities) {
+            return original;
+        }
+
+        GrabEntityAbilityInstance self = (GrabEntityAbilityInstance) (Object) this;
+        if (self.entity.getEntity() instanceof Player) {
+            return false;
+        }
+        return original;
+    }
+
+    /**
+     * Grabbing an already transfurred entity must not transfur it a second
+     * time. Both of Changed's grab-transfur paths go through progressTransfur
+     * in tickIdle, so skip the call entirely for any transfurred target.
+     * Non-player transfurred targets are only protected for player grabbers so
+     * latex mobs keep their own assimilation behavior.
+     */
+    @WrapOperation(method = "tickIdle", at = @At(value = "INVOKE",
+            target = "Lnet/ltxprogrammer/changed/process/ProcessTransfur;progressTransfur(Lnet/minecraft/world/entity/LivingEntity;Lnet/ltxprogrammer/changed/entity/ai/LatexAssimilationDecision;)Z"),
+            remap = false, require = 0)
+    private boolean changedextras$preventReTransfur(LivingEntity target, LatexAssimilationDecision<?> decision,
+            Operation<Boolean> original) {
+        if (Config.allowGrabbingTransfurredEntities && GrabTargets.isTransfurred(target)) {
+            GrabEntityAbilityInstance self = (GrabEntityAbilityInstance) (Object) this;
+            if (target instanceof Player || self.entity.getEntity() instanceof Player) {
+                return false;
+            }
+        }
+        return original.call(target, decision);
     }
 
     @Inject(method = "grabEntity", at = @At("HEAD"), remap = false, require = 0)

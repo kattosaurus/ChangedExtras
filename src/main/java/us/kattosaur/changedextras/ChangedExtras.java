@@ -1,4 +1,7 @@
 package us.kattosaur.changedextras;
+import net.minecraft.SharedConstants;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.loading.FMLPaths;
 import us.kattosaur.changedextras.worldgen.feature.BlueStoneCrystalPatchFeature;
 import us.kattosaur.changedextras.worldgen.feature.BlueStonePillarFeature;
 import us.kattosaur.changedextras.worldgen.feature.BlueCaveCouchFeature;
@@ -6,7 +9,6 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import us.kattosaur.changedextras.client.model.catte_bucket;
 
 import us.kattosaur.changedextras.block.*;
 import us.kattosaur.changedextras.client.gui.PillBottleScreen;
@@ -56,9 +58,6 @@ import com.mojang.logging.LogUtils;
 import net.ltxprogrammer.changed.client.RendererOverride;
 import net.ltxprogrammer.changed.entity.variant.GenderedPair;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
-import net.ltxprogrammer.changed.init.ChangedGameRules;
-import net.ltxprogrammer.changed.init.ChangedTabs;
-import net.ltxprogrammer.changed.init.ChangedTransfurVariants;
 import net.ltxprogrammer.changed.item.LatexSyringe;
 import net.ltxprogrammer.changed.item.Syringe;
 import net.ltxprogrammer.changed.data.AccessorySlotType;
@@ -107,7 +106,6 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.slf4j.Logger;
-import net.ltxprogrammer.changed.client.renderer.accessory.SimpleClothingRenderer;
 import net.ltxprogrammer.changed.client.renderer.layers.AccessoryLayer;
 import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModel;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -154,12 +152,14 @@ public class ChangedExtras {
     public static final UUID JAMMER_PLAYER_UUID = UUID.fromString("28a686cf-a2e5-49a0-8420-3c4ca52d6b5c");
     public static final UUID HAKU_PLAYER_UUID = UUID.fromString("35ac8af6-bde9-4e50-babf-8b6369f5de54");
     public static final UUID THORNIII_PLAYER_UUID = UUID.fromString("4f03fec8-2d22-4fa3-8d54-1e22bb7784ba");
+    public static final UUID FOXBEE_PLAYER_UUID = UUID.fromString("e8b881b0-b527-4bce-9a9e-4ef184f62db8");
 
     public static final Map<UUID, SpecialPlayerData> SPECIAL_PLAYERS = Map.of(
             SPECIAL_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.KATT, () -> null, "latex_katto", "Katto"),
             JAMMER_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.JAMMER, () -> null, "latex_jammer", "Latex Jammer"),
             HAKU_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.LATEX_HAKU, () -> null, "latex_haku", "Latex Haku"),
-            THORNIII_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.LATEX_THORNIII, () -> null, "latex_thorniii", "Latex Thorniii")
+            THORNIII_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.LATEX_THORNIII, () -> null, "latex_thorniii", "Latex Thorniii"),
+            FOXBEE_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.FOX_BEE, () -> null, "fox_bee", "The Fox Bee")
     );
 
     public static final String MODID = "changedextras";
@@ -192,6 +192,13 @@ public class ChangedExtras {
     private static final int STRAWBERRY_CONEKAT_SECONDARY = 0xC2185B;
     private static final int NEAPOLITAN_CONEKAT_PRIMARY = 0xF6C6A8;
     private static final int NEAPOLITAN_CONEKAT_SECONDARY = 0x8B5A2B;
+    private static final int CONEKAT_PRIMARY = 0xE3D2BF;
+    private static final int CONEKAT_MALE_SECONDARY = 0x5A3A2E;
+    private static final int CONEKAT_FEMALE_SECONDARY = 0xC86A7B;
+    private static final int ARTIST_PRIMARY = 0x5C6BC0;
+    private static final int ARTIST_SECONDARY = 0xF5F5F5;
+    private static final int JAMMER_PRIMARY = 0x36323E;
+    private static final int JAMMER_SECONDARY = 0x797881;
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MODID);
@@ -446,9 +453,9 @@ public class ChangedExtras {
             ITEMS.register("katt_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     public static final RegistryObject<ForgeSpawnEggItem> CONEKAT_MALE_SPAWN_EGG =
-            registerSpawnEgg("conekat_male_spawn_egg", ModEntities.CONEKAT_MALE, 0xE3D2BF, 0x5A3A2E);
+            registerSpawnEgg("conekat_male_spawn_egg", ModEntities.CONEKAT_MALE, CONEKAT_PRIMARY, CONEKAT_MALE_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> CONEKAT_FEMALE_SPAWN_EGG =
-            registerSpawnEgg("conekat_female_spawn_egg", ModEntities.CONEKAT_FEMALE, 0xE3D2BF, 0xC86A7B);
+            registerSpawnEgg("conekat_female_spawn_egg", ModEntities.CONEKAT_FEMALE, CONEKAT_PRIMARY, CONEKAT_FEMALE_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> MINT_CONEKAT_MALE_SPAWN_EGG =
             registerSpawnEgg("mint_conekat_male_spawn_egg", ModEntities.MINT_CONEKAT_MALE, MINT_CONEKAT_PRIMARY, MINT_CONEKAT_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> MINT_CONEKAT_FEMALE_SPAWN_EGG =
@@ -482,13 +489,13 @@ public class ChangedExtras {
     public static final RegistryObject<ForgeSpawnEggItem> KATT_SPAWN_EGG =
             registerSpawnEgg("katt_spawn_egg", ModEntities.KATT, 0xFFFFFF, 0xF0F0F0);
     public static final RegistryObject<ForgeSpawnEggItem> JAMMER_SPAWN_EGG =
-            registerSpawnEgg("jammer_spawn_egg", ModEntities.JAMMER, 0x36323e, 0x797881);
+            registerSpawnEgg("jammer_spawn_egg", ModEntities.JAMMER, JAMMER_PRIMARY, JAMMER_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> PROTO_BEE_SPAWN_EGG =
             registerSpawnEgg("proto_bee_spawn_egg", ModEntities.PROTO_BEE, PROTO_BEE_PRIMARY, PROTO_BEE_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> FOX_BEE_SPAWN_EGG =
             registerSpawnEgg("fox_bee_spawn_egg", ModEntities.FOX_BEE, FOX_BEE_PRIMARY, FOX_BEE_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> ARTIST_MOB_SPAWN_EGG =
-            registerSpawnEgg("artist_spawn_egg", ModEntities.ARTIST, 0x5C6BC0, 0xF5F5F5);
+            registerSpawnEgg("artist_spawn_egg", ModEntities.ARTIST, ARTIST_PRIMARY, ARTIST_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> SCP_009_SPAWN_EGG =
             registerSpawnEgg("scp_009_spawn_egg", ModEntities.SCP_009, SCP_009_PRIMARY, SCP_009_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> LATEX_HAZZY_SPAWN_EGG =
@@ -498,13 +505,12 @@ public class ChangedExtras {
             registerSpawnEgg("latex_catte_spawn_egg", ModEntities.LATEX_CATTE, LATEX_CATTE_PRIMARY, LATEX_CATTE_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> LATEX_HAKU_SPAWN_EGG =
             registerSpawnEgg("latex_haku_spawn_egg", ModEntities.LATEX_HAKU, LATEX_HAKU_PRIMARY, LATEX_HAKU_SECONDARY);
-
-        public static final RegistryObject<ForgeSpawnEggItem> LATEX_CARNELINE_SPAWN_EGG =
-                registerSpawnEgg("latex_carneline_spawn_egg", ModEntities.LATEX_CARNELINE, LATEX_CARNELINE_PRIMARY, LATEX_CARNELINE_SECONDARY);
-        public static final RegistryObject<ForgeSpawnEggItem> LATEX_PANTHER_SPAWN_EGG =
-                registerSpawnEgg("latex_panther_spawn_egg", ModEntities.LATEX_PANTHER, LATEX_PANTHER_PRIMARY, LATEX_PANTHER_SECONDARY);
-        public static final RegistryObject<ForgeSpawnEggItem> LATEX_KAIJU_SPAWN_EGG =
-                registerSpawnEgg("latex_kaiju_spawn_egg", ModEntities.LATEX_KAIJU, LATEX_KAIJU_PRIMARY, LATEX_KAIJU_SECONDARY);
+    public static final RegistryObject<ForgeSpawnEggItem> LATEX_CARNELINE_SPAWN_EGG =
+            registerSpawnEgg("latex_carneline_spawn_egg", ModEntities.LATEX_CARNELINE, LATEX_CARNELINE_PRIMARY, LATEX_CARNELINE_SECONDARY);
+    public static final RegistryObject<ForgeSpawnEggItem> LATEX_PANTHER_SPAWN_EGG =
+            registerSpawnEgg("latex_panther_spawn_egg", ModEntities.LATEX_PANTHER, LATEX_PANTHER_PRIMARY, LATEX_PANTHER_SECONDARY);
+    public static final RegistryObject<ForgeSpawnEggItem> LATEX_KAIJU_SPAWN_EGG =
+            registerSpawnEgg("latex_kaiju_spawn_egg", ModEntities.LATEX_KAIJU, LATEX_KAIJU_PRIMARY, LATEX_KAIJU_SECONDARY);
 
     private static RegistryObject<ForgeSpawnEggItem> registerSpawnEgg(
             String name,
@@ -550,14 +556,21 @@ public class ChangedExtras {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
+        LOGGER.info("[Changed Extras] Starting common setup...");
+
+        // --- Compat & core systems (safe to run immediately) ---
         ChangedAddonCompat.registerPatListener();
         ChangedExtrasGameRules.bootstrap();
         ChangedExtrasNetwork.register();
-        event.enqueueWork(ChangedExtras::registerTransfurColors);
-        event.enqueueWork(ChangedExtrasSpawnController::registerSpawnPlacements);
-        ChangedExtras.LOGGER.info("opposite of male: {}",
-                ChangedTransfurVariants.Gendered.getOpposite(ModTransfurVariants.CONEKAT_MALE.get()));
-        LOGGER.info("[Changed Extras] Loaded in!");
+
+        // --- Thread-sensitive registrations (run on the main thread) ---
+        event.enqueueWork(() -> {
+            ChangedExtras.registerTransfurColors();
+            ChangedExtrasSpawnController.registerSpawnPlacements();
+            LOGGER.debug("[Changed Extras] Transfur colors and spawn placements registered successfully.");
+        });
+
+        LOGGER.info("[Changed Extras] Common setup complete. Loaded in!");
     }
 
     private static void registerTransfurColors() {
@@ -567,13 +580,32 @@ public class ChangedExtras {
         registerEntityColor("latex_hazzy", LATEX_HAZZY_PRIMARY, LATEX_HAZZY_SECONDARY);
         registerEntityColor("latex_catte", LATEX_CATTE_PRIMARY, LATEX_CATTE_SECONDARY);
         registerEntityColor("latex_haku", LATEX_HAKU_PRIMARY, LATEX_HAKU_SECONDARY);
-            registerEntityColor("latex_carneline", LATEX_CARNELINE_PRIMARY, LATEX_CARNELINE_SECONDARY);
-            registerEntityColor("latex_panther", LATEX_PANTHER_PRIMARY, LATEX_PANTHER_SECONDARY);
-            registerEntityColor("latex_kaiju", LATEX_KAIJU_PRIMARY, LATEX_KAIJU_SECONDARY);
+        registerEntityColor("latex_thorniii", LATEX_THORNIII_PRIMARY, LATEX_THORNIII_SECONDARY);
+        registerEntityColor("latex_carneline", LATEX_CARNELINE_PRIMARY, LATEX_CARNELINE_SECONDARY);
+        registerEntityColor("latex_panther", LATEX_PANTHER_PRIMARY, LATEX_PANTHER_SECONDARY);
+        registerEntityColor("latex_kaiju", LATEX_KAIJU_PRIMARY, LATEX_KAIJU_SECONDARY);
+
+        // Entities below use their registry IDs directly, so the colors always match the real entity names.
+        registerEntityColor(ModEntities.CONEKAT_MALE, CONEKAT_PRIMARY, CONEKAT_MALE_SECONDARY);
+        registerEntityColor(ModEntities.CONEKAT_FEMALE, CONEKAT_PRIMARY, CONEKAT_FEMALE_SECONDARY);
+        registerEntityColor(ModEntities.MINT_CONEKAT_MALE, MINT_CONEKAT_PRIMARY, MINT_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.MINT_CONEKAT_FEMALE, MINT_CONEKAT_PRIMARY, MINT_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.CHOCO_CONEKAT_MALE, CHOCO_CONEKAT_PRIMARY, CHOCO_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.CHOCO_CONEKAT_FEMALE, CHOCO_CONEKAT_PRIMARY, CHOCO_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.STRAWBERRY_CONEKAT_MALE, STRAWBERRY_CONEKAT_PRIMARY, STRAWBERRY_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.STRAWBERRY_CONEKAT_FEMALE, STRAWBERRY_CONEKAT_PRIMARY, STRAWBERRY_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.NEAPOLITAN_CONEKAT_MALE, NEAPOLITAN_CONEKAT_PRIMARY, NEAPOLITAN_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.NEAPOLITAN_CONEKAT_FEMALE, NEAPOLITAN_CONEKAT_PRIMARY, NEAPOLITAN_CONEKAT_SECONDARY);
+        registerEntityColor(ModEntities.ARTIST, ARTIST_PRIMARY, ARTIST_SECONDARY);
+        registerEntityColor(ModEntities.JAMMER, JAMMER_PRIMARY, JAMMER_SECONDARY);
     }
 
     private static void registerEntityColor(String entityId, int primaryColor, int secondaryColor) {
         ChangedEntities.registerEntityColor(ResourceLocation.fromNamespaceAndPath(MODID, entityId), primaryColor, secondaryColor);
+    }
+
+    private static void registerEntityColor(RegistryObject<? extends EntityType<?>> entity, int primaryColor, int secondaryColor) {
+        ChangedEntities.registerEntityColor(entity.getId(), primaryColor, secondaryColor);
     }
 
     public static ItemStack createVariantSyringeStack(Item syringeItem, String variantId) {
@@ -598,9 +630,6 @@ public class ChangedExtras {
             }
         }
         if (!hasJacket) {
-            AccessorySlots.getForEntity(player).ifPresent(slots -> {
-                // already present in an accessory slot
-            });
             // Check accessory slots without modifying them
             var slotsOpt = AccessorySlots.getForEntity(player);
             if (slotsOpt.isPresent()) {
@@ -657,7 +686,58 @@ public class ChangedExtras {
 
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
-        LOGGER.info("[Changed Extras] Server starting");
+        final String modVersion = getModVersion(MODID);
+        final String changed = getModVersion("changed");
+        final String addonPlus = getModVersion("changed_addon");
+
+        logLine("=====================================================");
+        logLine(" CHANGED EXTRAS v" + modVersion);
+        logLine("=====================================================");
+
+        // --- Requirements ---
+        logLine(" REQUIREMENTS");
+        logLine("  - Changed Minecraft Mod  0.16.0+   (found: " + changed + ")");
+        logLine("  - Changed Addon Plus     2.9.9+    (found: " + addonPlus + ")");
+        if (changed.equals("NOT FOUND") || addonPlus.equals("NOT FOUND")) {
+            LOGGER.warn("  ! A required mod is missing. Changed Extras may");
+            LOGGER.warn("    crash or not work correctly.");
+        }
+        logLine("");
+
+        // --- Environment (useful for support requests) ---
+        logLine(" ENVIRONMENT");
+        logLine("  - Minecraft: " + event.getServer().getServerVersion());
+        logLine("  - Java:      " + System.getProperty("java.version"));
+        logLine("  - Dedicated: " + event.getServer().isDedicatedServer());
+        logLine("  - Config:    " + FMLPaths.CONFIGDIR.get());
+        logLine("");
+
+        // --- Server owner notes ---
+        logLine(" SERVER OWNER NOTES");
+        logLine("  - Clients must have the same mod versions as the");
+        logLine("    server, including both required mods.");
+        logLine("  - Back up your world before updating the mod.");
+        logLine("  - Edit configs while the server is stopped.");
+        logLine("  - When asking for help, include this log and the");
+        logLine("    versions listed above.");
+        logLine("");
+
+        // --- Support & links ---
+        logLine(" SUPPORT");
+        logLine("  - Discord: https://kattosaur.us/discord");
+        logLine("  - Katto says hi! Come hang out and share feedback!");
+        logLine("=====================================================");
+    }
+
+    private static String getModVersion(String modId) {
+        return ModList.get()
+                .getModContainerById(modId)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("NOT FOUND");
+    }
+
+    private static void logLine(String message) {
+        LOGGER.info(message);
     }
 
     @SubscribeEvent
@@ -695,8 +775,8 @@ public class ChangedExtras {
         // 3. Katto prompt person gets the jacket by default when they are Latex Katto
         if (SPECIAL_PLAYER_UUID.equals(player.getUUID())) {
             player.server.execute(() -> {
-                if (ProcessTransfur.getPlayerTransfurVariant(player) != null
-                        && ProcessTransfur.getPlayerTransfurVariant(player).getParent() == ModTransfurVariants.KATT.get()) {
+                var variant = ProcessTransfur.getPlayerTransfurVariant(player);
+                if (variant != null && variant.getParent() == ModTransfurVariants.KATT.get()) {
                     ensureKattoJacket(player);
                 }
             });
@@ -783,6 +863,8 @@ public class ChangedExtras {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "latex_catte"));
         } else if (stack.is(LATEX_HAKU_SYRINGE.get())) {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "latex_haku"));
+        } else if (stack.is(LATEX_THORNIII_SYRINGE.get())) {
+            Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "latex_thorniii"));
         } else if (stack.is(CONEKAT_MALE_SYRINGE.get())) {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "conekat/male"));
         } else if (stack.is(CONEKAT_FEMALE_SYRINGE.get())) {
@@ -893,18 +975,47 @@ public class ChangedExtras {
 
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
-            AccessoryLayer.registerRenderer(
-                    ChangedExtras.LONG_SLEEVE_SHIRT.get(),
-                    SimpleClothingRenderer.of(clothingInnerModel(), EquipmentSlot.CHEST)
-            );
-            AccessoryLayer.registerRenderer(
-                    ChangedExtras.JAMMER_HEADPHONES.get(),
-                    JammerHeadphonesRenderer::new
-            );
-            AccessoryLayer.registerRenderer(
-                    ChangedExtras.KATTO_JACKET.get(),
-                    KattoJacketRenderer::new
-            );
+            final String modVersion = getModVersion(MODID);
+            final String changed = getModVersion("changed");
+            final String addonPlus = getModVersion("changed_addon");
+
+            ChangedExtras.LOGGER.info("=====================================================");
+            ChangedExtras.LOGGER.info(" CHANGED EXTRAS v{} (CLIENT)", modVersion);
+            ChangedExtras.LOGGER.info("=====================================================");
+
+            // --- Requirements ---
+            ChangedExtras.LOGGER.info(" REQUIREMENTS");
+            ChangedExtras.LOGGER.info("  - Changed Minecraft Mod  0.16.0+   (found: {})", changed);
+            ChangedExtras.LOGGER.info("  - Changed Addon Plus     2.9.9+    (found: {})", addonPlus);
+            if (changed.equals("NOT FOUND") || addonPlus.equals("NOT FOUND")) {
+                ChangedExtras.LOGGER.warn("  ! A required mod is missing. Changed Extras may");
+                ChangedExtras.LOGGER.warn("    crash or not work correctly.");
+            }
+
+            // --- Environment (useful for bug reports) ---
+            ChangedExtras.LOGGER.info(" ENVIRONMENT");
+            ChangedExtras.LOGGER.info("  - Minecraft: {}", SharedConstants.getCurrentVersion().getName());
+            ChangedExtras.LOGGER.info("  - Java:      {}", System.getProperty("java.version"));
+            ChangedExtras.LOGGER.info("  - Mods:      {} loaded", ModList.get().size());
+
+            // --- Support ---
+            ChangedExtras.LOGGER.info(" SUPPORT");
+            ChangedExtras.LOGGER.info("  - Discord: https://kattosaur.us/discord");
+            ChangedExtras.LOGGER.info("  - Katto says hi! Come hang out and share feedback!");
+            ChangedExtras.LOGGER.info("=====================================================");
+
+            // --- Main-thread client registrations ---
+            // The long sleeve shirt renderer (dyeable) is registered in onRegisterColorHandlers below.
+            event.enqueueWork(() -> {
+                AccessoryLayer.registerRenderer(
+                        ChangedExtras.JAMMER_HEADPHONES.get(),
+                        JammerHeadphonesRenderer::new
+                );
+                AccessoryLayer.registerRenderer(
+                        ChangedExtras.KATTO_JACKET.get(),
+                        KattoJacketRenderer::new
+                );
+            });
             event.enqueueWork(() -> ItemProperties.register(
                     ChangedExtras.PALE_TEST.get(),
                     ResourceLocation.fromNamespaceAndPath(MODID, "positive"),
@@ -945,12 +1056,20 @@ public class ChangedExtras {
                     ChangedExtras.LATEX_CATTE_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, LATEX_HAKU_PRIMARY, LATEX_HAKU_SECONDARY),
                     ChangedExtras.LATEX_HAKU_SYRINGE.get());
+            event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, LATEX_THORNIII_PRIMARY, LATEX_THORNIII_SECONDARY),
+                    ChangedExtras.LATEX_THORNIII_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, LATEX_CARNELINE_PRIMARY, LATEX_CARNELINE_SECONDARY),
                     ChangedExtras.LATEX_CARNELINE_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, LATEX_PANTHER_PRIMARY, LATEX_PANTHER_SECONDARY),
                     ChangedExtras.LATEX_PANTHER_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, LATEX_KAIJU_PRIMARY, LATEX_KAIJU_SECONDARY),
                     ChangedExtras.LATEX_KAIJU_SYRINGE.get());
+            event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, CONEKAT_PRIMARY, CONEKAT_MALE_SECONDARY),
+                    ChangedExtras.CONEKAT_MALE_SYRINGE.get());
+            event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, CONEKAT_PRIMARY, CONEKAT_FEMALE_SECONDARY),
+                    ChangedExtras.CONEKAT_FEMALE_SYRINGE.get());
+            event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, ARTIST_PRIMARY, ARTIST_SECONDARY),
+                    ChangedExtras.ARTIST_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, MINT_CONEKAT_PRIMARY, MINT_CONEKAT_SECONDARY),
                     ChangedExtras.MINT_CONEKAT_MALE_SYRINGE.get(),
                     ChangedExtras.MINT_CONEKAT_FEMALE_SYRINGE.get());

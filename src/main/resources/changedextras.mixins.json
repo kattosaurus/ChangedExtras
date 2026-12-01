@@ -8,6 +8,7 @@
     "BehaviorUtilsMixin",
     "EntityMixin",
     "GrabEntityAbilityInstanceMixin",
+    "GrabEntityPacketMixin",
     "NoiseChunkMixin",
     "NoiseGeneratorSettingsMixin",
     "OreVeinifierInvoker",

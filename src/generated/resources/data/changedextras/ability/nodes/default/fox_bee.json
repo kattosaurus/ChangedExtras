@@ -1,0 +1,31 @@
+{
+  "parent": {
+    "tree": "changedextras:fox_bee"
+  },
+  "acquiredEffects": [
+    {
+      "type": "changed:enable_feature",
+      "feature": "changed:grab/absorption"
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:grab_entity"
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:toggle_night_vision"
+    },
+    {
+      "type": "changed:enable_feature",
+      "feature": "changed:flight"
+    },
+    {
+      "type": "changed:attribute_modifier",
+      "attribute": "changed:max_flight_stamina",
+      "factor": 8.0,
+      "method": "add"
+    }
+  ],
+  "price": 0,
+  "titleId": ""
+}

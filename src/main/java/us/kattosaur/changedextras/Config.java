@@ -66,6 +66,12 @@ public final class Config {
                     + "(hold-to-grab, preset attack animations and no lunge).")
             .define("Latex reworked combat", false);
 
+    private static final ForgeConfigSpec.BooleanValue ALLOW_GRABBING_TRANSFURRED_ENTITIES = SERVER_BUILDER
+            .comment("When enabled, players with the grab ability can grab players and Changed creatures that are "
+                    + "already transfurred. Grabbing an already transfurred entity only holds it; it will not transfur "
+                    + "it again.")
+            .define("allowGrabbingTransfurredEntities", true);
+
     public static final ForgeConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
     public static final ForgeConfigSpec SERVER_SPEC = SERVER_BUILDER.build();
     public static final ForgeConfigSpec SPEC = SERVER_SPEC;
@@ -80,6 +86,7 @@ public final class Config {
     public static int biologicalFacilityMaxRooms = BIOLOGICAL_FACILITY_DEFAULT_MAX_ROOMS;
     public static boolean respawnAsTransfurInsteadOfKeepForm = true;
     public static boolean latexReworkedCombat = true;
+    public static boolean allowGrabbingTransfurredEntities = true;
 
     private Config() {
     }
@@ -98,6 +105,7 @@ public final class Config {
             biologicalFacilityMaxRooms = BIOLOGICAL_FACILITY_MAX_ROOMS.get();
             respawnAsTransfurInsteadOfKeepForm = RESPAWN_AS_TRANSFUR_INSTEAD_OF_KEEP_FORM.get();
             latexReworkedCombat = LATEX_REWORKED_COMBAT.get();
+            allowGrabbingTransfurredEntities = ALLOW_GRABBING_TRANSFURRED_ENTITIES.get();
         }
     }
 }

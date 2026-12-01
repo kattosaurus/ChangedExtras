@@ -178,6 +178,9 @@ Server configuration:
 - `latexAttackerMemoryTicks`. Default set to `160` (range: 0 - 36000)
   > How long smart latex creatures remember and pursue a player after being attacked or otherwise acquiring a target. Set to 0 to disable attacker memory.
 
+- `allowGrabbingTransfurredEntities`. Default set to `true`
+  > Lets players with the grab ability grab players and Changed creatures that are already transfurred. Grabbing a transfurred entity only holds it and will not transfur it again.
+
 - `useCustomDeathScreen`. Default set to `false`
   > Determines if the custom death screen with the death messages is used.
 
