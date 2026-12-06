@@ -23,6 +23,7 @@ import us.kattosaur.changedextras.client.particle.JackpotSmokeParticleProvider;
 import us.kattosaur.changedextras.client.tracker.ClientShadowHideTracker;
 import us.kattosaur.changedextras.common.ChangedExtrasGameRules;
 import us.kattosaur.changedextras.common.spawn.ChangedExtrasSpawnController;
+import us.kattosaur.changedextras.common.player.VariantAssignmentData;
 import us.kattosaur.changedextras.compat.ChangedAddonCompat;
 import us.kattosaur.changedextras.entity.ModEntities;
 import us.kattosaur.changedextras.entity.ModEntityAttributes;
@@ -161,6 +162,24 @@ public class ChangedExtras {
             THORNIII_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.LATEX_THORNIII, () -> null, "latex_thorniii", "Latex Thorniii"),
             FOXBEE_PLAYER_UUID, new SpecialPlayerData(ModTransfurVariants.FOX_BEE, () -> null, "fox_bee", "The Fox Bee")
     );
+
+    /** Returns the configured form for this player, retaining any legacy starter-kit contents. */
+    public static SpecialPlayerData getSpecialPlayerData(ServerPlayer player) {
+        VariantAssignmentData.load(player.server);
+        List<ResourceLocation> forms = VariantAssignmentData.getForms(player.getUUID());
+        SpecialPlayerData legacy = SPECIAL_PLAYERS.get(player.getUUID());
+        if (forms.isEmpty()) return legacy;
+
+        ResourceLocation formId = forms.get(0);
+        String name = legacy != null && forms.size() == 1
+                ? legacy.displayName()
+                : formId.getPath().replace('_', ' ');
+        return new SpecialPlayerData(
+                () -> VariantAssignmentData.resolve(player, player.getUUID()),
+                legacy == null ? () -> null : legacy.syringeSupplier(),
+                formId.toString(), name,
+                legacy == null ? List::of : legacy.extraItemsSupplier());
+    }
 
     public static final String MODID = "changedextras";
     public static final Logger LOGGER = LogUtils.getLogger();
@@ -389,6 +408,8 @@ public class ChangedExtras {
             ITEMS.register("used_vial", () -> new UsedVialItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PROCESSED_VIAL =
             ITEMS.register("processed_vial", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CONTROL_MICROCHIP =
+            ITEMS.register("control_microchip", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PALE_TEST =
             ITEMS.register("pale_test", () -> new PaleTestItem(new Item.Properties().stacksTo(1)));
 
@@ -609,9 +630,11 @@ public class ChangedExtras {
     }
 
     public static ItemStack createVariantSyringeStack(Item syringeItem, String variantId) {
+        ResourceLocation id = ResourceLocation.tryParse(variantId);
+        if (id == null) id = ResourceLocation.fromNamespaceAndPath(MODID, variantId);
         return Syringe.setPureVariant(
                 new ItemStack(syringeItem),
-                ResourceLocation.fromNamespaceAndPath(MODID, variantId));
+                id);
     }
 
     public static void ensureKattoJacket(ServerPlayer player) {
@@ -744,7 +767,7 @@ public class ChangedExtras {
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-        SpecialPlayerData specialData = SPECIAL_PLAYERS.get(player.getUUID());
+        SpecialPlayerData specialData = getSpecialPlayerData(player);
         if (specialData == null) return;
 
         CompoundTag data = player.getPersistentData();
@@ -767,9 +790,9 @@ public class ChangedExtras {
             data.putBoolean(RECEIVED_STARTER_KIT_TAG, true);
         }
 
-        // 2. Prompt in chat if they haven't made their choice yet
+        // 2. Prompt if they haven't made their choice yet
         if (!data.getBoolean(SPECIAL_CHOICE_MADE_TAG)) {
-            sendTransfurPrompt(player, specialData);
+            us.kattosaur.changedextras.common.player.VariantAssignmentHandler.openChoiceScreen(player);
         }
 
         // 3. Katto prompt person gets the jacket by default when they are Latex Katto
@@ -808,34 +831,7 @@ public class ChangedExtras {
     }
 
     public static void sendTransfurPrompt(ServerPlayer player, SpecialPlayerData specialData) {
-        MutableComponent yesBtn = Component.literal("[\u2714 Yes]")
-                .withStyle(style -> style
-                        .withColor(ChatFormatting.GREEN)
-                        .withBold(true)
-                        .withClickEvent(new ClickEvent(
-                                ClickEvent.Action.RUN_COMMAND,
-                                "/changedextras choice yes"
-                        ))
-                        .withHoverEvent(new HoverEvent(
-                                HoverEvent.Action.SHOW_TEXT,
-                                Component.literal("\u00a7aClick to start transfurred as " + specialData.displayName())
-                        )));
-
-        MutableComponent noBtn = Component.literal("[\u2716 No]")
-                .withStyle(style -> style
-                        .withColor(ChatFormatting.RED)
-                        .withBold(true)
-                        .withClickEvent(new ClickEvent(
-                                ClickEvent.Action.RUN_COMMAND,
-                                "/changedextras choice no"
-                        ))
-                        .withHoverEvent(new HoverEvent(
-                                HoverEvent.Action.SHOW_TEXT,
-                                Component.literal("\u00a7cClick to remain human")
-                        )));
-
-        player.sendSystemMessage(Component.literal("\u00a76[Changed Extras] \u00a7fWould you like to start transfurred as \u00a7b" + specialData.displayName() + "\u00a7f?"));
-        player.sendSystemMessage(Component.literal("  ").append(yesBtn).append(Component.literal("    ")).append(noBtn));
+        us.kattosaur.changedextras.common.player.VariantAssignmentHandler.openChoiceScreen(player);
     }
 
     @SubscribeEvent

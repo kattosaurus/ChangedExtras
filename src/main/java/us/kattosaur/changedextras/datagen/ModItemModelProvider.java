@@ -88,6 +88,24 @@ public class ModItemModelProvider extends ItemModelProvider {
         generated("sketch", "item/sketch");
         generated("flask_of_tears", "item/flask_of_tears");
         generated("changed_extras_guide", "item/changed_extras_guide");
+        getBuilder("control_microchip")
+                .parent(getExistingFile(mcLoc("item/generated")))
+                .texture("layer0", modLoc("item/control_microchip"))
+                .transforms()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                .rotation(0, 90, 0).translation(0, 1, -3).scale(0.275f, 0.275f, 0.275f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                .rotation(0, 90, 0).translation(0, 1, -3).scale(0.275f, 0.275f, 0.275f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                .rotation(0, -90, 25).translation(1.13f, 3.2f, 1.13f).scale(0.34f, 0.34f, 0.34f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                .rotation(0, -90, 25).translation(1.13f, 3.2f, 1.13f).scale(0.34f, 0.34f, 0.34f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+                .rotation(30, 225, 0).translation(0, 0, 0).scale(0.3125f, 0.3125f, 0.3125f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.GROUND)
+                .rotation(0, 0, 0).translation(0, 2, 0).scale(0.125f, 0.125f, 0.125f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIXED)
+                .rotation(0, 180, 0).translation(0, 0, 0).scale(0.25f, 0.25f, 0.25f).end();
         generated("hydroxyurea", "item/hydroxyurea");
         generated("crizanlizumab", "item/crizanlizumab");
         generated("pill_bottle", "item/pill_bottle");

@@ -39,12 +39,12 @@ public abstract class OverworldBiomeBuilderMixin {
             return;
         }
         consumer.accept(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.20F, 0.25F),   // temperature
-                Climate.Parameter.span(-0.30F, 0.10F),   // humidity
-                Climate.Parameter.span(0.05F, 0.45F),    // continentalness (inland)
-                Climate.Parameter.span(-0.8F, -0.375F),  // erosion (unchanged)
-                Climate.Parameter.span(0.2F, 1.1F),      // depth (unchanged for now)
-                Climate.Parameter.span(0.0F, 0.5F),      // weirdness (unchanged)
+                Climate.Parameter.span(-0.20F, -0.155F), // temperature (10x narrower)
+                Climate.Parameter.span(-0.30F, -0.26F),  // humidity (10x narrower)
+                Climate.Parameter.span(0.05F, 0.09F),    // continentalness (10x narrower)
+                Climate.Parameter.span(-0.8F, -0.7575F), // erosion (10x narrower)
+                Climate.Parameter.span(0.2F, 1.1F),      // underground, from deepslate depth to the bottom
+                Climate.Parameter.span(0.0F, 0.05F),    // weirdness (10x narrower)
                 0.15F                                    // offset
         ), ModBiomes.BLUE_CAVE));
     }

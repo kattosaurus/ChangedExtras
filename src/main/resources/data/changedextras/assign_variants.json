@@ -1,0 +1,30 @@
+{
+  "70080b3e-8cf3-46f3-922e-7b3a32269935": [
+    {
+      "form": "changedextras:latex_katto",
+      "items": [
+        {"id": "changedextras:katto_jacket", "count": 1}
+      ]
+    },
+    "changed_addon:form_latex_snep_feral_form"
+  ],
+  "28a686cf-a2e5-49a0-8420-3c4ca52d6b5c": [
+    {"form": "changedextras:latex_jammer",
+    "items": [
+      {"id": "changedextras:jammer_headphones", "count": 1}
+    ]},
+    "changedextras:latex_carneline"
+  ],
+  "35ac8af6-bde9-4e50-babf-8b6369f5de54": [
+    "changedextras:latex_haku"
+  ],
+  "4f03fec8-2d22-4fa3-8d54-1e22bb7784ba": [
+    "changedextras:latex_thorniii"
+  ],
+  "e8b881b0-b527-4bce-9a9e-4ef184f62db8": [
+    "changedextras:fox_bee"
+  ],
+  "66220457-29ea-4093-9389-5c4b571d4bda": [
+    "changed:form_dark_latex_yufeng"
+  ]
+}

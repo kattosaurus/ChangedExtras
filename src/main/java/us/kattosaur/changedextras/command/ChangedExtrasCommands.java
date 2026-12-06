@@ -130,30 +130,19 @@ public final class ChangedExtrasCommands {
             return 0;
         }
 
-        player.getPersistentData().putBoolean(ChangedExtras.SPECIAL_CHOICE_MADE_TAG, true);
-
-        if (accept) {
-            var variant = specialData.variantSupplier().get();
-            if (variant == null) {
-                source.sendFailure(Component.literal("§cFailed to load transfur variant."));
-                return 0;
-            }
-
-            ProcessTransfur.setPlayerTransfurVariant(player, variant);
-            if (variant == us.kattosaur.changedextras.entity.ModTransfurVariants.KATT.get()) {
-                player.server.execute(() -> ChangedExtras.ensureKattoJacket(player));
-            }
-            source.sendSuccess(() -> Component.literal("§aYou have started transfurred as §b" + specialData.displayName() + "§a!"), false);
-        } else {
-            source.sendSuccess(() -> Component.literal("§eYou have chosen to remain human."), false);
+        java.util.List<net.minecraft.resources.ResourceLocation> forms = us.kattosaur.changedextras.common.player.VariantAssignmentHandler.getAssignedForms(player);
+        if (accept && forms.size() > 1) {
+            us.kattosaur.changedextras.common.player.VariantAssignmentHandler.openChoiceScreen(player);
+            return 1;
         }
 
+        us.kattosaur.changedextras.common.player.VariantAssignmentHandler.handleChoice(player, accept, forms.isEmpty() ? "" : forms.get(0).toString());
         return 1;
     }
 
     /** Shared guard for every choice command: the player must have a pending special starter choice. */
     private static ChangedExtras.SpecialPlayerData pendingChoice(ServerPlayer player, CommandSourceStack source) {
-        ChangedExtras.SpecialPlayerData specialData = ChangedExtras.SPECIAL_PLAYERS.get(player.getUUID());
+        ChangedExtras.SpecialPlayerData specialData = ChangedExtras.getSpecialPlayerData(player);
         if (specialData == null) {
             source.sendFailure(Component.literal("§cYou do not have a special transfur starter available."));
             return null;
@@ -168,25 +157,20 @@ public final class ChangedExtrasCommands {
     private static int applyStarterTransform(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        ChangedExtras.SpecialPlayerData specialData = ChangedExtras.SPECIAL_PLAYERS.get(player.getUUID());
-        if (specialData == null) {
-            source.sendFailure(Component.literal("§cYou do not have a special starter transfur form."));
+        java.util.List<net.minecraft.resources.ResourceLocation> forms = us.kattosaur.changedextras.common.player.VariantAssignmentHandler.getAssignedForms(player);
+        if (forms.isEmpty()) {
+            source.sendFailure(Component.literal("\u00A7cYou do not have a special starter transfur form."));
             return 0;
         }
-
-        var variant = specialData.variantSupplier().get();
-        if (variant == null) {
-            source.sendFailure(Component.literal("§cFailed to load transfur variant."));
-            return 0;
+        if (forms.size() > 1) {
+            player.getPersistentData().remove(ChangedExtras.SPECIAL_CHOICE_MADE_TAG);
+            us.kattosaur.changedextras.common.player.VariantAssignmentHandler.openChoiceScreen(player);
+            return 1;
         }
 
-        ProcessTransfur.setPlayerTransfurVariant(player, variant);
-        player.getPersistentData().putBoolean(ChangedExtras.SPECIAL_CHOICE_MADE_TAG, true);
-        if (variant == us.kattosaur.changedextras.entity.ModTransfurVariants.KATT.get()) {
-            player.server.execute(() -> ChangedExtras.ensureKattoJacket(player));
-        }
-
-        source.sendSuccess(() -> Component.literal("§aYou have been transfurred as §b" + specialData.displayName() + "§a!"), false);
+        // Re-apply even if already chosen.
+        player.getPersistentData().remove(ChangedExtras.SPECIAL_CHOICE_MADE_TAG);
+        us.kattosaur.changedextras.common.player.VariantAssignmentHandler.handleChoice(player, true, forms.get(0).toString());
         return 1;
     }
 
@@ -196,7 +180,7 @@ public final class ChangedExtrasCommands {
             CompoundTag data = player.getPersistentData();
             data.remove(ChangedExtras.SPECIAL_CHOICE_MADE_TAG);
             data.remove(ChangedExtras.RECEIVED_STARTER_KIT_TAG);
-            ChangedExtras.SpecialPlayerData specialData = ChangedExtras.SPECIAL_PLAYERS.get(player.getUUID());
+            ChangedExtras.SpecialPlayerData specialData = ChangedExtras.getSpecialPlayerData(player);
             if (specialData != null) {
                 ChangedExtras.sendTransfurPrompt(player, specialData);
             }
