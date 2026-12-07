@@ -129,6 +129,40 @@ public final class GlobalAnimationHelper {
 
         try {
             DRIVER.setModel(model);
+            if (model.crouching) {
+                List<Clip> crouchClips = new ArrayList<>(2);
+                crouchClips.add(new Clip(us.kattosaur.changedextras.client.model.GlobalAnimations.CrouchEars, 0L));
+                TailAnimation tail = selectTailAnimation(entity);
+                if (tail != TailAnimation.NONE) {
+                    crouchClips.add(new Clip(tail == TailAnimation.CAT ? us.kattosaur.changedextras.client.model.GlobalAnimations.CatTail : us.kattosaur.changedextras.client.model.GlobalAnimations.WolfTail,
+                            (long) (ageInTicks * 50.0F)));
+                }
+                Map<ModelPart, Boolean> resetParts = new HashMap<>();
+                for (Clip clip : crouchClips) {
+                    for (Map.Entry<String, List<AnimationChannel>> entry : clip.definition.boneAnimations().entrySet()) {
+                        boolean hasPosition = hasPositionChannel(entry.getValue());
+                        DRIVER.getAnyDescendantWithName(entry.getKey()).ifPresent(part ->
+                                resetParts.merge(part, hasPosition, Boolean::logicalOr));
+                    }
+                }
+                if (tail == TailAnimation.NONE) {
+                    for (String name : TAIL_PARTS) {
+                        DRIVER.getAnyDescendantWithName(name).ifPresent(part -> resetParts.putIfAbsent(part, false));
+                    }
+                }
+                for (Map.Entry<ModelPart, Boolean> entry : resetParts.entrySet()) {
+                    ModelPart part = entry.getKey();
+                    float x = part.x; float y = part.y; float z = part.z;
+                    part.resetPose();
+                    if (!entry.getValue()) {
+                        part.x = x; part.y = y; part.z = z;
+                    }
+                }
+                for (Clip clip : crouchClips) {
+                    KeyframeAnimations.animate(DRIVER, clip.definition, clip.elapsedMillis, 1.0F, ANIMATION_CACHE);
+                }
+                return;
+            }
 
             List<Clip> clips = new ArrayList<>(3);
             long elapsedMillis = (long) (ageInTicks * 50.0F);
@@ -216,16 +250,12 @@ public final class GlobalAnimationHelper {
                 }
             }
 
+            // Add tail animation
             TailAnimation tail = selectTailAnimation(entity);
             if (tail != TailAnimation.NONE) {
-                clips.add(new Clip(tail == TailAnimation.CAT ? GlobalAnimations.CatTail : GlobalAnimations.WolfTail,
-                        elapsedMillis));
+                clips.add(new Clip(tail == TailAnimation.CAT ? GlobalAnimations.CatTail : GlobalAnimations.WolfTail, elapsedMillis));
             }
-
-            // Reset every bone that any selected clip touches before replaying them, so the
-            // clips always start from the model's rest pose instead of stacking on each other.
-            // Preserve preset positions for bones that no selected clip moves positionally, to
-            // avoid snapping them (e.g. arms) away from the model/animator's intended placement.
+            // Reset every bone that any selected clip touches before replaying them
             Map<ModelPart, Boolean> resetParts = new HashMap<>();
             for (Clip clip : clips) {
                 for (Map.Entry<String, List<AnimationChannel>> entry : clip.definition.boneAnimations().entrySet()) {
@@ -235,8 +265,6 @@ public final class GlobalAnimationHelper {
                 }
             }
             if (tail == TailAnimation.NONE) {
-                // No tail clip means the preset tail motion must be cleared too, otherwise
-                // the tail would still swing from the model's own animator.
                 for (String name : TAIL_PARTS) {
                     DRIVER.getAnyDescendantWithName(name).ifPresent(part -> resetParts.putIfAbsent(part, false));
                 }
@@ -291,7 +319,6 @@ public final class GlobalAnimationHelper {
                 }
                 return;
             }
-
             AnimationDefinition tailClip = tail == TailAnimation.CAT ? GlobalAnimations.CatTail : GlobalAnimations.WolfTail;
             for (Map.Entry<String, List<AnimationChannel>> entry : tailClip.boneAnimations().entrySet()) {
                 boolean hasPosition = hasPositionChannel(entry.getValue());
@@ -413,6 +440,8 @@ public final class GlobalAnimationHelper {
         }
     }
 
+
+
     /**
      * Tail selection is tag-driven. {@code changed_addon:no_tail_anim} takes priority so
      * variants like the kaiju keep their tail still; then {@code cat_like} and
@@ -455,8 +484,7 @@ public final class GlobalAnimationHelper {
 
     private static boolean isSpecialState(AdvancedHumanoidModel<?> model, ChangedEntity entity,
                                           HumanoidAnimator<?, ?> animator) {
-        return model.crouching
-                || model.swimAmount > 0.0F
+        return model.swimAmount > 0.0F
                 || model.riding
                 || entity.getPose() == Pose.SLEEPING
                 || animator.flyAmount > 0.0F
