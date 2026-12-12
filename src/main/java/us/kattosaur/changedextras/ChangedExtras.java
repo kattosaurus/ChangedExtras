@@ -15,6 +15,7 @@ import us.kattosaur.changedextras.client.gui.PillBottleScreen;
 import us.kattosaur.changedextras.client.renderer.FeralCatClientRenderer;
 import us.kattosaur.changedextras.client.renderer.FeralCatRenderOverride;
 import us.kattosaur.changedextras.client.renderer.ShadowHidePlayerRenderer;
+import us.kattosaur.changedextras.client.renderer.accessory.BandagesRenderer;
 import us.kattosaur.changedextras.client.renderer.accessory.DyeableClothingRenderer;
 import us.kattosaur.changedextras.client.renderer.accessory.JammerHeadphonesRenderer;
 import us.kattosaur.changedextras.client.renderer.accessory.KattoJacketRenderer;
@@ -44,6 +45,7 @@ import us.kattosaur.changedextras.init.ChangedExtrasStructureTypes;
 import us.kattosaur.changedextras.init.InitCrTabs;
 import us.kattosaur.changedextras.item.ArtistBrushItem;
 import us.kattosaur.changedextras.item.ArtistSketchItem;
+import us.kattosaur.changedextras.item.BandagesItem;
 import us.kattosaur.changedextras.item.CatteBucketArmorItem;
 import us.kattosaur.changedextras.item.ChangedExtrasGuideItem;
 import us.kattosaur.changedextras.item.JammerHeadphonesItem;
@@ -187,6 +189,8 @@ public class ChangedExtras {
     private static final int PROTO_BEE_SECONDARY = 0x4D3029;
     private static final int FOX_BEE_PRIMARY = 0xFFE77E;
     private static final int FOX_BEE_SECONDARY = 0x5F531E;
+    private static final int EXPERIMENT_PRIMARY = 0xF0BB8F;
+    private static final int EXPERIMENT_SECONDARY = 0x000000;
     private static final int SCP_009_PRIMARY = 0xB51E2B;
     private static final int SCP_009_SECONDARY = 0x4A000E;
     private static final int LATEX_HAZZY_PRIMARY = 0xCD5452;
@@ -358,6 +362,8 @@ public class ChangedExtras {
             ITEMS.register("proto_bee_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<LatexSyringe> FOX_BEE_SYRINGE =
             ITEMS.register("fox_bee_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<LatexSyringe> EXPERIMENT_SYRINGE =
+            ITEMS.register("experiment_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<LatexSyringe> SCP_009_SYRINGE =
             ITEMS.register("scp_009_syringe", () -> new LatexSyringe(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<LatexSyringe> LATEX_HAZZY_SYRINGE =
@@ -506,6 +512,8 @@ public class ChangedExtras {
             () -> new JammerHeadphonesItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> KATTO_JACKET = ITEMS.register("katto_jacket",
             KattoJacketItem::new);
+    public static final RegistryObject<Item> BANDAGES = ITEMS.register("bandages",
+            BandagesItem::new);
 
     public static final RegistryObject<ForgeSpawnEggItem> KATT_SPAWN_EGG =
             registerSpawnEgg("katt_spawn_egg", ModEntities.KATT, 0xFFFFFF, 0xF0F0F0);
@@ -515,6 +523,8 @@ public class ChangedExtras {
             registerSpawnEgg("proto_bee_spawn_egg", ModEntities.PROTO_BEE, PROTO_BEE_PRIMARY, PROTO_BEE_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> FOX_BEE_SPAWN_EGG =
             registerSpawnEgg("fox_bee_spawn_egg", ModEntities.FOX_BEE, FOX_BEE_PRIMARY, FOX_BEE_SECONDARY);
+    public static final RegistryObject<ForgeSpawnEggItem> EXPERIMENT_SPAWN_EGG =
+            registerSpawnEgg("experiment_spawn_egg", ModEntities.EXPERIMENT, EXPERIMENT_PRIMARY, EXPERIMENT_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> ARTIST_MOB_SPAWN_EGG =
             registerSpawnEgg("artist_spawn_egg", ModEntities.ARTIST, ARTIST_PRIMARY, ARTIST_SECONDARY);
     public static final RegistryObject<ForgeSpawnEggItem> SCP_009_SPAWN_EGG =
@@ -597,6 +607,7 @@ public class ChangedExtras {
     private static void registerTransfurColors() {
         registerEntityColor("proto_bee", PROTO_BEE_PRIMARY, PROTO_BEE_SECONDARY);
         registerEntityColor("fox_bee", FOX_BEE_PRIMARY, FOX_BEE_SECONDARY);
+        registerEntityColor("experiment", EXPERIMENT_PRIMARY, EXPERIMENT_SECONDARY);
         registerEntityColor("scp_009", SCP_009_PRIMARY, SCP_009_SECONDARY);
         registerEntityColor("latex_hazzy", LATEX_HAZZY_PRIMARY, LATEX_HAZZY_SECONDARY);
         registerEntityColor("latex_catte", LATEX_CATTE_PRIMARY, LATEX_CATTE_SECONDARY);
@@ -851,6 +862,8 @@ public class ChangedExtras {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "proto_bee"));
         } else if (stack.is(FOX_BEE_SYRINGE.get())) {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "fox_bee"));
+        } else if (stack.is(EXPERIMENT_SYRINGE.get())) {
+            Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "experiment"));
         } else if (stack.is(SCP_009_SYRINGE.get())) {
             Syringe.setPureVariant(stack, ResourceLocation.fromNamespaceAndPath(MODID, "scp_009"));
         } else if (stack.is(LATEX_HAZZY_SYRINGE.get())) {
@@ -1011,6 +1024,10 @@ public class ChangedExtras {
                         ChangedExtras.KATTO_JACKET.get(),
                         KattoJacketRenderer::new
                 );
+                AccessoryLayer.registerRenderer(
+                        ChangedExtras.BANDAGES.get(),
+                        BandagesRenderer::new
+                );
             });
             event.enqueueWork(() -> ItemProperties.register(
                     ChangedExtras.PALE_TEST.get(),
@@ -1044,6 +1061,8 @@ public class ChangedExtras {
                     ChangedExtras.PROTO_BEE_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, FOX_BEE_PRIMARY, FOX_BEE_SECONDARY),
                     ChangedExtras.FOX_BEE_SYRINGE.get());
+            event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, EXPERIMENT_PRIMARY, EXPERIMENT_SECONDARY),
+                    ChangedExtras.EXPERIMENT_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, SCP_009_PRIMARY, SCP_009_SECONDARY),
                     ChangedExtras.SCP_009_SYRINGE.get());
             event.register((stack, tintIndex) -> syringeLayerColor(tintIndex, LATEX_HAZZY_PRIMARY, LATEX_HAZZY_SECONDARY),

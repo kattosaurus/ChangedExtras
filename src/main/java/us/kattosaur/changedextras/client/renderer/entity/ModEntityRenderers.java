@@ -4,6 +4,7 @@ import us.kattosaur.changedextras.entity.ModEntities;
 import us.kattosaur.changedextras.ChangedExtras;
 import us.kattosaur.changedextras.client.renderer.ProtoBeeRenderer;
 import us.kattosaur.changedextras.client.renderer.FoxBeeRenderer;
+import us.kattosaur.changedextras.client.renderer.ExpieRenderer;
 import us.kattosaur.changedextras.client.renderer.entity.LatexCatteRenderer;
 import us.kattosaur.changedextras.client.model.*;
 import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorLatexFemaleCatModel;
@@ -81,6 +82,8 @@ public class ModEntityRenderers {
                 ProtoBeeRenderer::new);
         registerHumanoid(event, ModEntities.FOX_BEE.get(),
                 FoxBeeRenderer::new);
+        registerHumanoid(event, ModEntities.EXPERIMENT.get(),
+                ExpieRenderer::new);
         registerHumanoid(event, ModEntities.LATEX_CATTE.get(),
                 context -> new LatexCatteRenderer<>(context, new LatexCatteEntityModel<>(context.bakeLayer(LatexCatteEntityModel.LAYER_LOCATION))));
         registerHumanoid(event, ModEntities.LATEX_HAKU.get(),

@@ -106,6 +106,12 @@ public class ModEntities {
                     .sized(0.7F, 1.93F)
                     .build("fox_bee"));
 
+    public static final RegistryObject<EntityType<ExpieEntity>> EXPERIMENT = REGISTRY.register("experiment",
+            () -> EntityType.Builder.of(ExpieEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(10)
+                    .sized(0.7F, 1.93F)
+                    .build("experiment"));
+
     public static final RegistryObject<EntityType<ArtistEntity>> ARTIST = REGISTRY.register("latex_artist",
             () -> EntityType.Builder.of(ArtistEntity::new, MobCategory.MONSTER)
                     .clientTrackingRange(12)

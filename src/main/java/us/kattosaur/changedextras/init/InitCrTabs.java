@@ -37,6 +37,7 @@ public class InitCrTabs {
                         output.accept(ChangedExtras.BLUE_STONE_CRYSTAL_ITEM.get());
                         output.accept(ChangedExtras.STRANGE_CRYSTAL_SHARD.get());
                         output.accept(ChangedExtras.JAMMER_HEADPHONES.get());
+                        output.accept(ChangedExtras.BANDAGES.get());
                         output.accept(ChangedExtras.CATTE_BUCKET.get());
                         output.accept(ChangedExtras.ARTIST_SPAWN_EGG.get());
                         output.accept(ChangedExtras.STERILE_SWAB.get());

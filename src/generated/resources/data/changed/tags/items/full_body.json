@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "changed:exoskeleton",
+    "changed:lab_coat",
+    "changedextras:bandages"
+  ]
+}

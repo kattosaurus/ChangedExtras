@@ -32,6 +32,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 "white_cat_spawn_egg", "latex_thorniii_spawn_egg",
                 "katt_spawn_egg", "jammer_spawn_egg",
                 "proto_bee_spawn_egg", "fox_bee_spawn_egg", "artist_spawn_egg",
+                "experiment_spawn_egg",
                 "scp_009_spawn_egg", "latex_hazzy_spawn_egg",
                 "latex_catte_spawn_egg", "latex_haku_spawn_egg",
                 "latex_carneline_spawn_egg", "latex_panther_spawn_egg",
@@ -51,6 +52,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 "neapolitan_conekat_male_syringe", "neapolitan_conekat_female_syringe",
                 "white_cat_syringe", "artist_syringe",
                 "proto_bee_syringe", "fox_bee_syringe", "scp_009_syringe",
+                "experiment_syringe",
                 "latex_hazzy_syringe", "latex_catte_syringe",
                 "latex_haku_syringe", "latex_thorniii_syringe",
                 "latex_carneline_syringe", "latex_panther_syringe",
@@ -111,6 +113,26 @@ public class ModItemModelProvider extends ItemModelProvider {
         generated("pill_bottle", "item/pill_bottle");
         generated("catte_bucket", "item/catte_bucket");
         generated("long_sleeve_shirt", "item/long_sleeve_shirt");
+        getBuilder("bandages")
+                .parent(getExistingFile(mcLoc("item/generated")))
+                .texture("layer0", modLoc("item/bandages"))
+                .transforms()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                .rotation(0, -90, 55).translation(0, 4.0f, 0.5f).scale(0.425f, 0.425f, 0.425f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                .rotation(0, 90, -55).translation(0, 4.0f, 0.5f).scale(0.425f, 0.425f, 0.425f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                .rotation(0, -90, 25).translation(1.13f, 3.2f, 1.13f).scale(0.34f, 0.34f, 0.34f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                .rotation(0, 90, -25).translation(1.13f, 3.2f, 1.13f).scale(0.34f, 0.34f, 0.34f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.GROUND)
+                .translation(0, 2, 0).scale(0.25f, 0.25f, 0.25f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.HEAD)
+                .rotation(0, 180, 0).translation(0, 13, 7).scale(0.5f, 0.5f, 0.5f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+                .rotation(30, 225, 0).scale(0.5f, 0.5f, 0.5f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIXED)
+                .rotation(0, 180, 0).scale(0.5f, 0.5f, 0.5f).end();
         generated("scp009_water_bucket", "item/scp009_water_bucket");
         generated("icecream", "item/vanilla_icecream");
         generated("pink_icecream", "item/pink_icecream");

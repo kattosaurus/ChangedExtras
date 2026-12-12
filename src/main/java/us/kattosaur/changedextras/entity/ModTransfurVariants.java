@@ -133,6 +133,11 @@ public class ModTransfurVariants {
                             .extraJumps(3)
                             .build());
 
+    public static final RegistryObject<TransfurVariant<ExpieEntity>> EXPERIMENT =
+            REGISTRY.register("experiment",
+                    () -> TransfurVariant.Builder.of(ModEntities.EXPERIMENT)
+                            .build());
+
     public static final RegistryObject<TransfurVariant<ArtistEntity>> ARTIST =
             REGISTRY.register("latex_artist",
                     () -> TransfurVariant.Builder.of(ModEntities.ARTIST)
