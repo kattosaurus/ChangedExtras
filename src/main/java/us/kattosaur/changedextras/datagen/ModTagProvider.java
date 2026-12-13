@@ -43,7 +43,7 @@ public class ModTagProvider extends ModJsonProvider {
             "changedextras:neapolitan_conekat/male", "changedextras:neapolitan_conekat/female",
             "changedextras:void_cat", "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:scp_009", "changedextras:latex_catte",
             "changedextras:latex_haku", "changedextras:latex_thorniii", "changedextras:latex_carneline",
-            "changedextras:latex_panther", "changedextras:latex_kaiju"
+            "changedextras:latex_panther", "changedextras:latex_kaiju", "changedextras:experiment"
     };
 
     private static final String[] NIGHT_EYES_VARIANTS = {
@@ -69,7 +69,7 @@ public class ModTagProvider extends ModJsonProvider {
             "changedextras:latex_jammer", "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:latex_artist",
             "changedextras:scp_009", "changedextras:latex_hazzy", "changedextras:latex_catte",
             "changedextras:latex_thorniii", "changedextras:latex_carneline",
-            "changedextras:latex_panther", "changedextras:latex_kaiju"
+            "changedextras:latex_panther", "changedextras:latex_kaiju", "changedextras:experiment"
     };
 
     // Changed Addon Plus registers its forms in changed:latex_variant but does not add them to any
@@ -246,10 +246,13 @@ public class ModTagProvider extends ModJsonProvider {
                 "changedextras:choco_conekat/male", "changedextras:choco_conekat/female",
                 "changedextras:strawberry_conekat/male", "changedextras:strawberry_conekat/female",
                 "changedextras:neapolitan_conekat/male", "changedextras:neapolitan_conekat/female",
-                "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:scp_009", "changedextras:void_cat");
+                "changedextras:proto_bee", "changedextras:fox_bee", "changedextras:scp_009", "changedextras:void_cat",
+                "changedextras:experiment");
         tag("changed", "tags/items", "body",
                 "changed:sports_bra", "changed:black_tshirt", "changed:wetsuit",
                 "changed:white_tshirt", "changedextras:long_sleeve_shirt", "changedextras:katto_jacket");
+        tag("changed", "tags/items", "full_body",
+                "changed:exoskeleton", "changed:lab_coat", "changedextras:bandages");
         tag("changed", "tags/items", "face", "changedextras:jammer_headphones");
 
         // changed_addon

@@ -19,10 +19,12 @@ public class ModLayerDefinitions {
         event.registerLayerDefinition(ArtistEntityModel.LAYER_LOCATION, ArtistEntityModel::createBodyLayer);
         event.registerLayerDefinition(KattEntityModel.LAYER_LOCATION, KattEntityModel::createBodyLayer);
         event.registerLayerDefinition(KattoJacketModel.LAYER_LOCATION, KattoJacketModel::createBodyLayer);
+        event.registerLayerDefinition(BandagesModel.LAYER_LOCATION, BandagesModel::createBodyLayer);
         event.registerLayerDefinition(JammerEntityModel.LAYER_LOCATION, JammerEntityModel::createBodyLayer);
         event.registerLayerDefinition(JammerEntityModel.OUTLINE_LAYER_LOCATION, JammerEntityModel::createOutlineLayer);
         event.registerLayerDefinition(ProtoBeeEntityModel.LAYER_LOCATION, ProtoBeeEntityModel::createBodyLayer);
         event.registerLayerDefinition(FoxBeeEntityModel.LAYER_LOCATION, FoxBeeEntityModel::createBodyLayer);
+        event.registerLayerDefinition(ExpieEntityModel.LAYER_LOCATION, ExpieEntityModel::createBodyLayer);
         event.registerLayerDefinition(Scp009EntityModel.LAYER_LOCATION, Scp009EntityModel::createBodyLayer);
         event.registerLayerDefinition(LatexHazzyEntityModel.LAYER_LOCATION, LatexHazzyEntityModel::createBodyLayer);
         event.registerLayerDefinition(LatexCatteEntityModel.LAYER_LOCATION, LatexCatteEntityModel::createBodyLayer);

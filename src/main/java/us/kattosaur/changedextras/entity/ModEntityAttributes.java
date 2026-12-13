@@ -41,6 +41,8 @@ public final class ModEntityAttributes {
                 .build());
         event.put(ModEntities.FOX_BEE.get(), AbstractWhiteCatEntity.createAttributes()
                 .build());
+        event.put(ModEntities.EXPERIMENT.get(), AbstractWhiteCatEntity.createAttributes()
+                .build());
         event.put(ModEntities.ARTIST.get(), ArtistEntity.createAttributes()
                 .build());
         event.put(ModEntities.SCP_009.get(), AbstractWhiteCatEntity.createAttributes()
